@@ -13,17 +13,38 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Campana } from "@/lib/sanity/campana";
+import type { Aviso } from "@/lib/sanity/aviso";
 import { HeroCampana } from "@/components/campana/hero-campana";
+import { HeroAviso } from "@/components/aviso/hero-aviso";
 import { track } from "@/lib/analytics/track";
 
 const INTERVALO_MS = 8000;
 
-export function HeroCampanaCarrusel({ campanas }: { campanas: Campana[] }) {
+type Slide =
+  | { tipo: "aviso"; id: string; titulo: string; aviso: Aviso }
+  | { tipo: "campana"; id: string; titulo: string; campana: Campana };
+
+/**
+ * `aviso` (opcional): un aviso editorial activo entra como PRIMERA slide y
+ * rota junto a las dinámicas, en vez de quedar oculto mientras haya una
+ * campaña corriendo (ej. cobertura especial + sorteo activo a la vez).
+ */
+export function HeroCampanaCarrusel({
+  campanas,
+  aviso,
+}: {
+  campanas: Campana[];
+  aviso?: Aviso | null;
+}) {
+  const slides: Slide[] = [
+    ...(aviso ? [{ tipo: "aviso" as const, id: aviso.id, titulo: aviso.titulo, aviso }] : []),
+    ...campanas.map((c) => ({ tipo: "campana" as const, id: c.id, titulo: c.titulo, campana: c })),
+  ];
   const [indice, setIndice] = useState(0);
   const [pausado, setPausado] = useState(false);
   const sinMovimiento = useRef(false);
   const toqueX = useRef<number | null>(null);
-  const total = campanas.length;
+  const total = slides.length;
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [alto, setAlto] = useState<number | undefined>(undefined);
 
@@ -63,12 +84,15 @@ export function HeroCampanaCarrusel({ campanas }: { campanas: Campana[] }) {
   }, [total, pausado]);
 
   if (total === 0) return null;
-  if (total === 1) return <HeroCampana campana={campanas[0]} as="h1" />;
+  if (total === 1) {
+    const s = slides[0];
+    return s.tipo === "aviso" ? <HeroAviso aviso={s.aviso} /> : <HeroCampana campana={s.campana} as="h1" />;
+  }
 
   return (
     <section
       aria-roledescription="carrusel"
-      aria-label="Dinámicas activas"
+      aria-label="Destacados de portada"
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
       onFocusCapture={() => setPausado(true)}
@@ -95,9 +119,9 @@ export function HeroCampanaCarrusel({ campanas }: { campanas: Campana[] }) {
           className="flex items-start transition-transform duration-500 ease-out motion-reduce:transition-none"
           style={{ transform: `translateX(-${indice * 100}%)` }}
         >
-          {campanas.map((c, i) => (
+          {slides.map((s, i) => (
             <div
-              key={c.id}
+              key={s.id}
               ref={(el) => {
                 slideRefs.current[i] = el;
               }}
@@ -105,20 +129,24 @@ export function HeroCampanaCarrusel({ campanas }: { campanas: Campana[] }) {
               className={`w-full shrink-0 ${i === indice ? "" : "pointer-events-none select-none"}`}
               {...(i !== indice ? { inert: true } : {})}
             >
-              <HeroCampana campana={c} as={i === indice ? "h1" : "h2"} />
+              {s.tipo === "aviso" ? (
+                <HeroAviso aviso={s.aviso} as={i === indice ? "h1" : "h2"} />
+              ) : (
+                <HeroCampana campana={s.campana} as={i === indice ? "h1" : "h2"} />
+              )}
             </div>
           ))}
         </div>
       </div>
 
       {/* ── Puntos: uno por campaña, con el activo alargado ── */}
-      <div className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-2" role="group" aria-label="Elegir dinámica">
-        {campanas.map((c, i) => (
+      <div className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-2" role="group" aria-label="Elegir destacado">
+        {slides.map((s, i) => (
           <button
-            key={c.id}
+            key={s.id}
             type="button"
             aria-pressed={i === indice}
-            aria-label={`Dinámica ${i + 1}: ${c.titulo}`}
+            aria-label={`Destacado ${i + 1}: ${s.titulo}`}
             onClick={() => ir(i, true)}
             className="pressable flex h-6 min-w-6 items-center justify-center"
           >

@@ -39,9 +39,9 @@ export default async function HomePage() {
       getAvisoActivo(),
       getEstadoEnVivo(),
     ]);
-  // Las campañas/sorteos mandan si hay alguna activa (pueden ser varias a
-  // la vez, apiladas); el aviso es el respaldo (ej. "sintonizanos los
-  // viernes") cuando no hay ninguna dinámica corriendo.
+  // Las campañas/sorteos rotan en el carrusel del hero; si además hay un
+  // aviso activo (ej. cobertura especial), entra como primera slide. Sin
+  // campañas, el aviso va solo.
   const heroActivo = campanas.length > 0 ? "campana" : aviso ? "aviso" : null;
 
   // Eventos reales del índice → datos estructurados de la portada (SEO/GEO).
@@ -86,7 +86,7 @@ export default async function HomePage() {
 
       {/* ── HERO de campaña (una o varias en carrusel automático; solo si el equipo las activó en el Studio) ── */}
       {campanas.length > 0 ? (
-        <HeroCampanaCarrusel campanas={campanas} />
+        <HeroCampanaCarrusel campanas={campanas} aviso={aviso} />
       ) : aviso ? (
         <HeroAviso aviso={aviso} />
       ) : null}

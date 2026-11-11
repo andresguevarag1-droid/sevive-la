@@ -36,7 +36,14 @@ function Estrella({
   );
 }
 
-export function HeroAviso({ aviso }: { aviso: Aviso }) {
+export function HeroAviso({
+  aviso,
+  as: Titulo = "h1",
+}: {
+  aviso: Aviso;
+  /** "h2" cuando va como slide no activa del carrusel del hero. */
+  as?: "h1" | "h2";
+}) {
   const interno = aviso.ctaHref.startsWith("/");
 
   return (
@@ -68,9 +75,9 @@ export function HeroAviso({ aviso }: { aviso: Aviso }) {
       <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-[1.2fr_1fr] md:gap-12 md:py-16">
         <div className="relative">
           {/* Titular en mayúsculas y minúsculas, serif editorial */}
-          <h1 className="text-[clamp(2.4rem,7vw,4.6rem)] leading-[1.02] text-white [text-wrap:balance]">
+          <Titulo className="text-[clamp(2.4rem,7vw,4.6rem)] leading-[1.02] text-white [text-wrap:balance]">
             {aviso.titulo}
-          </h1>
+          </Titulo>
 
           <p className="mt-4 max-w-xl text-lg font-semibold leading-snug text-white/95 md:text-2xl">
             {aviso.subtitulo}
