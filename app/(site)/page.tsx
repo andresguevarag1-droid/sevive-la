@@ -9,6 +9,7 @@ import { HeroAviso } from "@/components/aviso/hero-aviso";
 import { BandaEnVivo } from "@/components/en-vivo/banda-en-vivo";
 import { PortadaCarrusel } from "@/components/portada-carrusel";
 import { SectionHead } from "@/components/section-head";
+import { WeekIndex } from "@/components/week-index";
 import { QueHacemosHoy } from "@/components/home/que-hacemos-hoy";
 import { getEventosProximos } from "@/lib/sanity/listados";
 import { gruposDePlanes } from "@/lib/planes-home";
@@ -31,12 +32,18 @@ const quickFilters = [
   { label: "Agenda completa", href: "/agenda" },
 ];
 
+/**
+ * Bloque "¿Qué hacemos?" arriba de la portada. Oculto por decisión editorial
+ * (28 dic 2026): con `true` vuelve, y la lista "Próximos días" se retira sola.
+ */
+const MOSTRAR_QUE_HACEMOS: boolean = false;
+
 export default async function HomePage() {
   // Contenido desde Sanity (con fallback a mock por sección) + campañas activas.
   const [{ portadas: todasPortadas, week, features: todasDestacadas, videos, beneficios }, eventos, campanas, aviso, enVivo] =
     await Promise.all([
       getHomeContent(),
-      getEventosProximos(),
+      MOSTRAR_QUE_HACEMOS ? getEventosProximos() : [],
       getCampanasActivas(),
       getAvisoActivo(),
       getEstadoEnVivo(),
@@ -148,6 +155,14 @@ export default async function HomePage() {
       {portadas.length > 0 ? (
         <section className="mx-auto max-w-6xl px-4 pt-6 pb-10 md:pt-12 md:pb-16">
           <PortadaCarrusel stories={portadas} as={heroActivo || planesArriba ? "h2" : "h1"} />
+        </section>
+      ) : null}
+
+      {/* ── Próximos días (la agenda en portada cuando el bloque está oculto) ── */}
+      {!MOSTRAR_QUE_HACEMOS && week.length > 0 ? (
+        <section className="mx-auto max-w-6xl px-4 py-10 md:py-14">
+          <SectionHead index={num()} label="Próximos días" href="/agenda" action="Agenda completa" />
+          <WeekIndex items={week} />
         </section>
       ) : null}
 
