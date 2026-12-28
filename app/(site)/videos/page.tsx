@@ -5,12 +5,13 @@ import { getVertical, site } from "@/lib/site";
 import { PlayIcon } from "@/components/icons";
 import { ReelSinFoto } from "@/components/reel-sin-foto";
 import { ReelCardLink } from "@/components/reel-card-link";
+import { VisorVideos } from "@/components/videos/visor";
 import { JsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
   title: "Videos",
   description:
-    "Reels de SeViveLa: sodas, volcanes, festivales y planes de Costa Rica en video vertical, cortos y directo al punto para ver desde el celular.",
+    "Videos de SeViveLa: conciertos, moda, convenciones, entrevistas y festivales de Costa Rica en formato vertical, para ver desde el celular.",
   alternates: { canonical: "/videos" },
 };
 
@@ -60,6 +61,7 @@ export default async function VideosPage() {
           </h2>
         </div>
       ) : (
+        <VisorVideos items={reels.map((v) => ({ id: v.id, titulo: v.title, href: v.href }))}>
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 md:gap-6">
           {reels.map((v) => {
             const vert = getVertical(v.vertical);
@@ -115,6 +117,7 @@ export default async function VideosPage() {
             );
           })}
         </div>
+        </VisorVideos>
       )}
     </section>
   );

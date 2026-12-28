@@ -33,7 +33,7 @@ export function ProgresoLectura() {
   }, []);
 
   return (
-    <div aria-hidden className="sticky top-[41px] z-30 -mt-px h-0.5 w-full md:top-[45px]">
+    <div aria-hidden className="sticky top-[45px] z-30 -mt-px h-0.5 w-full md:top-[45px]">
       <div
         ref={barra}
         className="h-full w-full origin-left"

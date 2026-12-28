@@ -54,6 +54,27 @@ export const evento = defineType({
       description: "Nombre del sitio o zona (ej. Anfiteatro Coca-Cola).",
     }),
     defineField({
+      name: "pais",
+      title: "País",
+      type: "string",
+      description: "Solo si el evento es fuera de Costa Rica. Alimenta los resultados de Google.",
+      options: {
+        list: [
+          { title: "Costa Rica", value: "CR" },
+          { title: "Nicaragua", value: "NI" },
+          { title: "Panamá", value: "PA" },
+          { title: "Honduras", value: "HN" },
+          { title: "El Salvador", value: "SV" },
+          { title: "Guatemala", value: "GT" },
+          { title: "República Dominicana", value: "DO" },
+          { title: "Colombia", value: "CO" },
+          { title: "México", value: "MX" },
+          { title: "Estados Unidos", value: "US" },
+        ],
+      },
+      initialValue: "CR",
+    }),
+    defineField({
       name: "descripcion",
       title: "Descripción corta",
       type: "text",

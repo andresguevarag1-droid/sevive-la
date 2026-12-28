@@ -49,9 +49,9 @@ export function StoryCard({ story }: { story: Story }) {
         </p>
         {/* afordancia explícita de recirculación (R2) */}
         {externo ? (
-          <Enlace className="label mt-2.5 inline-block text-brand">Ver el video →</Enlace>
+          <Enlace className="label inline-flex min-h-11 items-center text-brand">Ver el video →</Enlace>
         ) : story.type === "articulo" && story.href ? (
-          <Enlace className="label mt-2.5 inline-block text-brand">Leer más →</Enlace>
+          <Enlace className="label inline-flex min-h-11 items-center text-brand">Leer más →</Enlace>
         ) : null}
       </div>
     </article>

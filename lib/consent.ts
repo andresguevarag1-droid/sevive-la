@@ -94,6 +94,13 @@ export const CONSENT_MARCAS: ConsentDefinition = {
   text: "Acepto que SeViveLa trate estos datos de contacto (nombre, correo y teléfono) para responder mi consulta comercial y darle seguimiento, según su Política de Privacidad. Puedo pedir su eliminación en cualquier momento.",
 };
 
+/** Consentimiento de "Publicá tu evento": datos de quien envía el evento. */
+export const CONSENT_PUBLICAR_EVENTO: ConsentDefinition = {
+  purpose: "publicar-evento",
+  version: "2026-12-28.v1",
+  text: "Acepto que SeViveLa trate mis datos de contacto (nombre, correo y teléfono) para revisar el evento que envío y coordinar su publicación, según su Política de Privacidad. Puedo pedir su eliminación en cualquier momento.",
+};
+
 /** Consentimiento de participación en dinámica; el purpose lleva el slug. */
 export function consentDinamica(slug: string): ConsentDefinition {
   return {

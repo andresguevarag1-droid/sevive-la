@@ -68,8 +68,12 @@ export function FavoritoButton({
         {guardado ? "Guardado" : "Guardar en mi agenda"}
       </button>
       {recienGuardado ? (
-        <Link href="/mi-agenda" className="text-sm text-brand underline">
-          Ver mi agenda
+        <Link
+          href="/mi-agenda#recordatorio"
+          onClick={() => track("reminder_cta", { event_slug: slug })}
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline"
+        >
+          Recibí un recordatorio un día antes
         </Link>
       ) : null}
     </div>

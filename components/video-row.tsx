@@ -4,6 +4,7 @@ import { getVertical } from "@/lib/site";
 import { PlayIcon } from "@/components/icons";
 import { ReelSinFoto } from "@/components/reel-sin-foto";
 import { ReelCardLink } from "@/components/reel-card-link";
+import { VisorVideos } from "@/components/videos/visor";
 
 /**
  * Reels: rail horizontal de tarjetas verticales 9:16 (tipo TikTok/Reels).
@@ -11,6 +12,7 @@ import { ReelCardLink } from "@/components/reel-card-link";
  */
 export function VideoRow({ items }: { items: Story[] }) {
   return (
+    <VisorVideos items={items.map((v) => ({ id: v.id, titulo: v.title, href: v.href }))}>
     <div data-reveal className="rail -mx-4 px-4 md:mx-0 md:px-0">
       {items.map((v) => {
         const vert = getVertical(v.vertical);
@@ -72,5 +74,6 @@ export function VideoRow({ items }: { items: Story[] }) {
         );
       })}
     </div>
+    </VisorVideos>
   );
 }

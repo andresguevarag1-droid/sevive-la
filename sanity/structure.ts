@@ -67,6 +67,15 @@ export const structure: StructureResolver = (S) =>
                     .defaultOrdering([{ field: "inicio", direction: "asc" }])
                 ),
               S.listItem()
+                .title("📥 Enviados por organizadores")
+                .child(
+                  S.documentList()
+                    .title("Revisá los datos y publicá")
+                    .filter('_type == "evento" && _id in path("drafts.evento-enviado-*")')
+                    .apiVersion("2025-01-01")
+                    .defaultOrdering([{ field: "_createdAt", direction: "desc" }])
+                ),
+              S.listItem()
                 .title("✔ Pasados")
                 .child(
                   S.documentList()
@@ -161,6 +170,7 @@ export const structure: StructureResolver = (S) =>
             ])
         ),
       S.documentTypeListItem("capitulo").title("📺 Capítulos del show"),
+      S.documentTypeListItem("temporada").title("🎬 Temporadas del show"),
       S.documentTypeListItem("lugar").title("Lugares"),
       S.documentTypeListItem("galeria").title("Galerías"),
     ]);

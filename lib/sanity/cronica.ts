@@ -132,7 +132,7 @@ export async function getCronicasParaSitemap(): Promise<
   if (!sanityConfigured) return [];
   try {
     const raw = await client.fetch<{ slug: string; fecha: string }[]>(
-      /* groq */ `*[_type == "cronica" && defined(slug.current) && (!defined(fecha) || fecha <= now())] | order(fecha desc)[0...100]{
+      /* groq */ `*[_type == "cronica" && defined(slug.current) && (!defined(fecha) || fecha <= now())] | order(fecha desc)[0...1000]{
         "slug": slug.current, fecha
       }`,
       {},

@@ -3,11 +3,11 @@ import { getSlugsDeTipo } from "@/lib/sanity/slugs";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PortableText } from "@portabletext/react";
-import { getEvento, getEventosRelacionados } from "@/lib/sanity/evento";
+import { getEvento } from "@/lib/sanity/evento";
 import { getVertical, site } from "@/lib/site";
 import { verticalColorFondo } from "@/lib/content";
 import { CategoryLabel } from "@/components/kicker";
-import { WeekIndex } from "@/components/week-index";
+import { PlanesQueVienen } from "@/components/evento/planes-que-vienen";
 import { FavoritoButton } from "@/components/evento/favorito-button";
 import { BotonesCalendario } from "@/components/evento/botones-calendario";
 import { InteresEvento } from "@/components/evento/interes-evento";
@@ -69,6 +69,8 @@ function fechaSchema(iso: string, horaPorConfirmar?: boolean): string {
 function parsePrecio(p?: string): { price: string; priceCurrency: string } | null {
   if (!p) return null;
   if (/gratis|gratuito|entrada libre/i.test(p)) return { price: "0", priceCurrency: "CRC" };
+  // "C$" son córdobas: no confundir con dólares.
+  if (/C\$/.test(p)) return null;
   const m = p.match(/([₡$])\s*([\d.,]+)/);
   if (!m) return null;
   const priceCurrency = m[1] === "$" ? "USD" : "CRC";
@@ -127,8 +129,7 @@ export default async function EventoPage({
 
   const v = getVertical(e.vertical);
   // Prueba social: cuánta gente guardó este plan o pidió aviso.
-  const [relacionados, interesados, articulos] = await Promise.all([
-    getEventosRelacionados(e.vertical, e.id),
+  const [interesados, articulos] = await Promise.all([
     getInteresadosEnEvento(e.slug),
     getCronicasDeEvento(e.slug),
   ]);
@@ -158,7 +159,7 @@ export default async function EventoPage({
           location: {
             "@type": "Place",
             name: e.lugar ?? "Costa Rica",
-            address: { "@type": "PostalAddress", addressCountry: "CR" },
+            address: { "@type": "PostalAddress", addressCountry: e.pais ?? "CR" },
           },
           organizer: e.organizador
             ? { "@type": "Organization", name: e.organizador }
@@ -266,7 +267,7 @@ export default async function EventoPage({
             ) : (
               <time dateTime={e.inicio}>{fmtLargo(e.inicio, conHora)}</time>
             )}
-            {!conHora ? (
+            {!conHora && !esRango ? (
               <span className="ml-2 font-normal text-faint">Hora por confirmar</span>
             ) : null}
           </dd>
@@ -340,14 +341,30 @@ export default async function EventoPage({
           rel="noopener noreferrer"
           className="pressable mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-brand px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-brand-ink transition-colors hover:bg-brand-hover sm:w-auto"
         >
-          Comprar entradas
+          {e.precioDesde ? "Comprar entradas" : "Entradas e información"}
           <ArrowRightIcon width={18} height={18} />
         </a>
       ) : null}
+      {/* ── Detalle largo ── */}
+      {e.cuerpo?.length ? (
+        <div className="prose-editorial measure mt-6 leading-relaxed text-ink/90">
+          <PortableText value={e.cuerpo} />
+        </div>
+      ) : null}
+
+
       {pasado ? (
-        /* Evento pasado → captura de interés para la próxima edición:
-           leads segmentados por evento, monetizables ante el organizador. */
-        <InteresEvento slug={e.slug} titulo={e.title} />
+        /* Evento pasado → primero a dónde ir AHORA, y después la captura de
+           interés para la próxima edición (leads segmentados por evento). */
+        <>
+          <PlanesQueVienen
+            vertical={e.vertical}
+            lugar={e.lugar}
+            excluirSlugs={[e.slug]}
+            modulo="evento_pasado_planes"
+          />
+          <InteresEvento slug={e.slug} titulo={e.title} />
+        </>
       ) : (
         /* Evento futuro → lista de aviso de novedades: el mismo lead,
            capturado ANTES del evento (cuando más vale). */
@@ -384,24 +401,14 @@ export default async function EventoPage({
         historiaUrl={`/api/historia/evento/${e.slug}`}
       />
 
-      {/* ── Detalle largo ── */}
-      {e.cuerpo?.length ? (
-        <div className="prose-editorial measure mt-8 leading-relaxed text-ink/90">
-          <PortableText value={e.cuerpo} />
-        </div>
-      ) : null}
-
-      {/* ── Relacionados ── */}
-      {relacionados.length > 0 ? (
-        <section className="mt-12">
-          <div className="flex items-baseline gap-3 border-b border-ink pb-2">
-            <h2 className="label text-ink">También en {v?.name}</h2>
-            <Link href="/agenda" className="ulink ml-auto text-[12px] font-medium text-muted">
-              Agenda completa
-            </Link>
-          </div>
-          <WeekIndex items={relacionados} />
-        </section>
+      {/* ── A dónde seguir (en los pasados ya salió arriba) ── */}
+      {!pasado ? (
+        <PlanesQueVienen
+          vertical={e.vertical}
+          lugar={e.lugar}
+          excluirSlugs={[e.slug]}
+          modulo="evento_planes_que_vienen"
+        />
       ) : null}
     </article>
   );

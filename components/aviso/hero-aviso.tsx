@@ -56,7 +56,7 @@ export function HeroAviso({
       }}
     >
       {/* estrellas decorativas con titileo lento (se apaga con reduced-motion) */}
-      <Estrella size={54} color="#ffd200" className="twinkle absolute left-[4%] top-8 opacity-80" />
+      <Estrella size={54} color="#ffd200" className="twinkle absolute left-[4%] top-8 hidden opacity-80 xl:block" />
       <Estrella
         size={30}
         color="#ffffff"
@@ -72,10 +72,10 @@ export function HeroAviso({
 
       {/* velo de tinta: sube el contraste del texto sobre el degradado */}
       <div aria-hidden className="absolute inset-0 bg-[rgba(26,21,38,0.05)]" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-[1.2fr_1fr] md:gap-12 md:py-16">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 md:grid-cols-[1.2fr_1fr] md:gap-12 md:py-14">
         <div className="relative">
           {/* Titular en mayúsculas y minúsculas, serif editorial */}
-          <Titulo className="text-[clamp(2.4rem,7vw,4.6rem)] leading-[1.02] text-white [text-wrap:balance]">
+          <Titulo className="text-[clamp(2rem,7vw,4.2rem)] leading-[1.02] text-white [text-wrap:balance]">
             {aviso.titulo}
           </Titulo>
 
@@ -83,7 +83,7 @@ export function HeroAviso({
             {aviso.subtitulo}
           </p>
 
-          <div className="mt-8 flex flex-col items-start gap-3">
+          <div className="mt-6 flex flex-col items-start gap-3">
             {interno ? (
               <Link
                 href={aviso.ctaHref}
@@ -109,7 +109,7 @@ export function HeroAviso({
 
         {/* arte del aviso (flyer), como afiche pegado */}
         {aviso.imagenHero ? (
-          <div className="relative mx-auto w-full max-w-xs md:max-w-sm">
+          <div className="relative mx-auto w-full max-w-[200px] md:max-w-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={aviso.imagenHeroSet?.s800 ?? aviso.imagenHero}
@@ -118,7 +118,7 @@ export function HeroAviso({
                   ? `${aviso.imagenHeroSet.s480} 480w, ${aviso.imagenHeroSet.s800} 800w, ${aviso.imagenHeroSet.s1200} 1200w`
                   : undefined
               }
-              sizes="(min-width: 768px) 384px, 90vw"
+              sizes="(min-width: 768px) 384px, 200px"
               alt={aviso.imagenHeroAlt ?? aviso.titulo}
               width={480}
               height={600}

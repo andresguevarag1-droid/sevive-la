@@ -22,7 +22,8 @@ Next.js **15** (App Router, pinneado — no subir a 16 sin acordar) · React 19 
 
 - Mobile-first radical: ~90% del tráfico es webview in-app de IG/TikTok. Bottom-nav, gestos, safe-area, `100dvh`.
 - Presupuesto de performance: LCP < 1.8s, INP < 200ms, **JS inicial < 180KB gzip** en rutas públicas, Lighthouse ≥ 90. Es restricción, no meta. (`/studio` es la única excepción, aislado en su ruta.)
-- APIs de redes sociales: solo cron → DB → render, con fallback a cache. Cero embeds oficiales en alto tráfico.
+- APIs de redes sociales: solo cron → DB → render, con fallback a cache. Cero embeds oficiales en alto tráfico. Única excepción: el visor de videos (`components/videos/visor.tsx`), que carga el embed de Instagram SOLO cuando la persona abre un video.
+- Cookies: dos permisos separados, **analítica** (PostHog) y **publicidad** (píxel de Meta), en `lib/analytics/consent.ts`. Nada de terceros antes del "sí", y el texto legal tiene que decir lo que de verdad se carga.
 - Consentimiento explícito registrado (texto exacto en `lib/consent.ts`, versión, IP, UA, timestamp). Checkbox nunca premarcado (Ley 8968). Si cambia el texto, subir la versión.
 - `SUPABASE_SERVICE_ROLE_KEY` solo servidor (nunca `NEXT_PUBLIC_`). Toda validación repetida en servidor con Zod (`lib/validation/`).
 - Contenido patrocinado siempre etiquetado. Dinámicas SIEMPRE gratuitas (cobrar sería rifa ilegal) y con bases en `/legal/bases/[slug]`.

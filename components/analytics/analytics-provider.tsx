@@ -3,7 +3,8 @@
 /**
  * Capa de medición del sitio (D1/D3/D6):
  * - Vercel Analytics + Speed Insights: sin cookies, corren siempre.
- * - PostHog: SOLO si hay configuración y la persona consintió. Proxy en /ingest.
+ * - PostHog: SOLO si hay configuración y la persona aceptó ANALÍTICA. Proxy en /ingest.
+ * - Píxel de Meta: SOLO si la persona aceptó PUBLICIDAD (permiso aparte).
  * - Captura la atribución first-touch y emite page_view / section_view /
  *   event_detail_view en cada cambio de ruta.
  */
@@ -39,25 +40,21 @@ async function cargarPostHog() {
 
 export function AnalyticsProvider() {
   const pathname = usePathname();
-  // Gatea el Meta Pixel (mismo criterio legal que PostHog: solo tras consentir).
-  const [analiticaOk, setAnaliticaOk] = useState(false);
+  // Gatea el Meta Pixel: permiso de publicidad, distinto del de analítica.
+  const [publicidadOk, setPublicidadOk] = useState(false);
 
-  // Atribución first-touch y PostHog: SOLO tras consentir analítica
-  // (el banner promete "solo si aceptás" — y se cumple).
+  // Cada permiso enciende SOLO lo suyo (el banner lo promete, y se cumple).
   useEffect(() => {
-    if (getConsentimiento()?.analitica) {
-      captureAttribution();
-      cargarPostHog();
-      setAnaliticaOk(true);
-    }
-    const alConsentir = (e: Event) => {
-      const detalle = (e as CustomEvent<{ analitica?: boolean }>).detail;
-      if (detalle?.analitica) {
+    const aplicar = (d: { analitica?: boolean; publicidad?: boolean } | null) => {
+      if (d?.analitica) {
         captureAttribution();
         cargarPostHog();
-        setAnaliticaOk(true);
       }
+      if (d?.publicidad) setPublicidadOk(true);
     };
+    aplicar(getConsentimiento());
+    const alConsentir = (e: Event) =>
+      aplicar((e as CustomEvent<{ analitica?: boolean; publicidad?: boolean }>).detail);
     window.addEventListener(CONSENT_EVENT, alConsentir);
     return () => window.removeEventListener(CONSENT_EVENT, alConsentir);
   }, []);
@@ -105,10 +102,9 @@ export function AnalyticsProvider() {
     <>
       <Analytics />
       <SpeedInsights />
-      {analiticaOk && META_PIXEL_ID ? (
-        <>
-          <Script id="meta-pixel" strategy="afterInteractive">
-            {`!function(f,b,e,v,n,t,s)
+      {publicidadOk && META_PIXEL_ID ? (
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {`!function(f,b,e,v,n,t,s)
             {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
             n.callMethod.apply(n,arguments):n.queue.push(arguments)};
             if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
@@ -118,18 +114,7 @@ export function AnalyticsProvider() {
             'https://connect.facebook.net/en_US/fbevents.js');
             fbq('init', '${META_PIXEL_ID}');
             fbq('track', 'PageView');`}
-          </Script>
-          <noscript>
-            {/* eslint-disable-next-line @next/next/no-img-element -- fallback sin JS, next/image no aplica */}
-            <img
-              height="1"
-              width="1"
-              alt=""
-              style={{ display: "none" }}
-              src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
-            />
-          </noscript>
-        </>
+        </Script>
       ) : null}
     </>
   );

@@ -27,10 +27,12 @@ export type EventoAgenda = Story & {
   lugarNombre?: string;
   /** "19:00" en hora CR; undefined si la hora está por confirmar. */
   hora?: string;
+  precioDesde?: string;
+  pais?: string;
 };
 
 /**
- * Eventos próximos (desde hace 12h hasta +60 días) MÁS los "en curso":
+ * Eventos próximos (desde hace 12h hasta +1 año) MÁS los "en curso":
  * eventos ya iniciados cuyo fin todavía no llega (exposiciones, temporadas).
  * Ordenados por inicio; el ISO viaja para agrupar por día en la página.
  */
@@ -41,13 +43,13 @@ export async function getEventosProximos(): Promise<EventoAgenda[]> {
   try {
     const ahora = new Date().toISOString();
     const desde = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString();
-    const hasta = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString();
-    const raw = await client.fetch<(RawEvento & { fin?: string })[]>(
+    const hasta = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    const raw = await client.fetch<RawEvento[]>(
       /* groq */ `*[_type == "evento" && defined(inicio) && (
         (inicio >= $desde && inicio <= $hasta) ||
         (inicio < $ahora && defined(fin) && fin >= $ahora)
-      )] | order(inicio asc)[0...48]{
-        _id, title, vertical, inicio, fin, lugar, imagen, "slug": slug.current, horaPorConfirmar
+      )] | order(inicio asc)[0...120]{
+        _id, title, vertical, inicio, fin, lugar, pais, precioDesde, imagen, "slug": slug.current, horaPorConfirmar
       }`,
       { ahora, desde, hasta },
       { next: { revalidate: 60 } }
@@ -59,6 +61,8 @@ export async function getEventosProximos(): Promise<EventoAgenda[]> {
       inicio: e.inicio,
       fin: e.fin,
       lugarNombre: e.lugar,
+      precioDesde: e.precioDesde,
+      pais: e.pais,
       hora: e.horaPorConfirmar
         ? undefined
         : new Intl.DateTimeFormat("es-CR", {
@@ -224,8 +228,13 @@ export async function buscarContenido(q: string): Promise<Story[]> {
     const term = `${query}*`;
     const raw = await client.fetch<RawResultado[]>(
       /* groq */ `*[_type in ["cronica","evento","lugar","beneficio","reel","galeria"] &&
-        (title match $term || bajada match $term || lugar match $term || detalle match $term)
-      ] | score(title match $term) | order(_score desc)[0...24]{
+        (title match $term || bajada match $term || lugar match $term || detalle match $term ||
+          descripcion match $term || artista match $term) &&
+        (_type != "cronica" || !defined(fecha) || fecha <= now())
+      ] | score(
+        title match $term,
+        boost(_type == "evento" && (inicio >= now() || fin >= now()), 2)
+      ) | order(_score desc)[0...24]{
         _id, _type, title, vertical, bajada, lugar, detalle, imagen, miniatura,
         "slug": slug.current, videoUrl
       }`,

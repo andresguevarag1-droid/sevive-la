@@ -35,6 +35,10 @@
     {
       "path": "/api/cron/capitulos",
       "schedule": "0 17 * * 1,2"
+    },
+    {
+      "path": "/api/cron/salud-contenido",
+      "schedule": "30 13 * * *"
     }
   ]
 }

@@ -82,7 +82,7 @@ export function RespaldoAgenda() {
     }
     if (!consent) {
       setStatus("error");
-      setError("Necesitamos tu consentimiento para respaldar tu agenda.");
+      setError("Necesitamos tu consentimiento para enviarte los recordatorios.");
       return;
     }
     setStatus("sending");
@@ -162,15 +162,15 @@ export function RespaldoAgenda() {
 
   /* ── Sin respaldar: tarjeta colapsable ── */
   return (
-    <div className="card mt-8 px-5 py-5 md:px-7">
+    <div id="recordatorio" className="card mt-8 scroll-mt-20 px-5 py-5 md:px-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="label text-faint">Que no se pierda</p>
-          <h2 className="mt-1 text-lg font-bold tracking-tight text-ink">
-            Respaldá tu agenda por correo
+          <h2 className="text-lg font-bold tracking-tight text-ink">
+            Te recordamos cada plan un día antes
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted">
-            Si cambiás de teléfono o borrás el navegador, tus planes te esperan.
+            Dejá tu correo una sola vez. También guardamos tu agenda por si
+            cambiás de teléfono.
           </p>
         </div>
         {!abierto ? (
@@ -182,7 +182,7 @@ export function RespaldoAgenda() {
             }}
             className="pressable min-h-11 shrink-0 bg-brand px-5 py-2.5 text-sm font-semibold uppercase tracking-wide text-brand-ink transition-colors hover:bg-brand-hover"
           >
-            Respaldar
+            Activar
           </button>
         ) : null}
       </div>
@@ -193,7 +193,7 @@ export function RespaldoAgenda() {
       {abierto ? (
         status === "ok" ? (
           <div className="mt-4">
-            <p className="font-semibold text-ink">¡Listo! Tu agenda quedó respaldada.</p>
+            <p className="font-semibold text-ink">¡Listo! Te escribimos un día antes de cada plan.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-4" aria-busy={status === "sending"}>
@@ -217,7 +217,7 @@ export function RespaldoAgenda() {
                 disabled={status === "sending"}
                 className="pressable min-h-11 shrink-0 bg-brand px-6 py-3 text-sm font-semibold uppercase tracking-wide text-brand-ink transition-colors hover:bg-brand-hover disabled:cursor-wait disabled:opacity-70"
               >
-                {status === "sending" ? "Respaldando…" : "Respaldar"}
+                {status === "sending" ? "Activando…" : "Activar recordatorios"}
               </button>
             </div>
 

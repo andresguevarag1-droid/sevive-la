@@ -16,6 +16,7 @@ import {
   beneficios as mockBeneficios,
 } from "@/lib/content";
 import type { VerticalSlug } from "@/lib/site";
+import { enCurso } from "@/lib/agenda-fechas";
 
 /* ── Consulta única (una sola ida a Sanity) ── */
 const HOME_QUERY = /* groq */ `{
@@ -25,8 +26,8 @@ const HOME_QUERY = /* groq */ `{
   "features": *[_type == "cronica" && destacada == true && (!defined(fecha) || fecha <= now())] | order(fecha desc)[0...3]{
     _id, title, vertical, bajada, autor, formato, lecturaMin, imagen, "slug": slug.current
   },
-  "week": *[_type == "evento" && defined(inicio) && inicio >= $desde] | order(inicio asc)[0...6]{
-    _id, title, vertical, inicio, lugar, imagen, "slug": slug.current, horaPorConfirmar
+  "week": *[_type == "evento" && defined(inicio) && (inicio >= $desde || (defined(fin) && fin >= now()))] | order(inicio asc)[0...6]{
+    _id, title, vertical, inicio, fin, lugar, imagen, "slug": slug.current, horaPorConfirmar
   },
   "reels": *[_type == "reel"] | order(orden asc, fecha desc)[0...8]{
     _id, title, vertical, duracion, miniatura, videoUrl
@@ -54,7 +55,10 @@ export type RawEvento = {
   title: string;
   vertical: VerticalSlug;
   inicio: string;
+  fin?: string;
   lugar?: string;
+  precioDesde?: string;
+  pais?: string;
   imagen?: SanityImage;
   slug?: string;
   horaPorConfirmar?: boolean;
@@ -100,17 +104,20 @@ export function hoyCR(): string {
   }).format(new Date());
 }
 
-/** "Jue 6 · 11:00" (o "Jue 6" si la hora está por confirmar), en hora CR. */
+/** "Jue 6 ago · 11:00" (o "Jue 6 ago" si la hora está por confirmar), en
+ *  hora CR. El mes va siempre: la agenda cubre varios meses. */
 export function fmtEvento(inicio: string, conHora = true): string {
   const d = new Date(inicio);
   if (Number.isNaN(d.getTime())) return "";
   const dia = new Intl.DateTimeFormat("es-CR", {
     weekday: "short",
     day: "numeric",
+    month: "short",
     timeZone: "America/Costa_Rica",
   })
     .format(d)
-    .replace(/\./g, "");
+    .replace(/[.,]/g, "")
+    .replace(/ de /g, " ");
   if (!conHora) return cap(dia);
   const hora = new Intl.DateTimeFormat("es-CR", {
     hour: "2-digit",
@@ -119,6 +126,19 @@ export function fmtEvento(inicio: string, conHora = true): string {
     timeZone: "America/Costa_Rica",
   }).format(d);
   return `${cap(dia)} · ${hora}`;
+}
+
+/** "Hasta el 3 ene": meta de un evento que ya empezó y sigue en curso. */
+export function fmtHasta(fin: string): string {
+  const dia = new Intl.DateTimeFormat("es-CR", {
+    day: "numeric",
+    month: "short",
+    timeZone: "America/Costa_Rica",
+  })
+    .format(new Date(fin))
+    .replace(/\./g, "")
+    .replace(/ de /g, " ");
+  return `Hasta el ${dia}`;
 }
 
 /* ── Mappers: Sanity → Story (forma que ya consumen los componentes) ── */
@@ -142,7 +162,7 @@ export function eventoToStory(e: RawEvento): Story {
     type: "evento",
     vertical: e.vertical,
     title: e.lugar ? `${e.title}, ${e.lugar}` : e.title,
-    meta: fmtEvento(e.inicio, !e.horaPorConfirmar),
+    meta: enCurso(e) && e.fin ? fmtHasta(e.fin) : fmtEvento(e.inicio, !e.horaPorConfirmar),
     img: urlForImage(e.imagen, 800),
     href: e.slug ? `/agenda/${e.slug}` : undefined,
     fechaIso: e.inicio,

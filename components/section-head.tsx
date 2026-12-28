@@ -21,17 +21,17 @@ export function SectionHead({
   return (
     <div
       data-reveal
-      className={`mb-6 flex items-baseline gap-3 border-b pb-2 ${
+      className={`mb-6 flex min-h-11 items-center gap-3 border-b ${
         dark ? "border-paper/40" : "border-ink"
       }`}
     >
-      <span className="label tnum text-brand">{index}</span>
+      {index ? <span className="label tnum text-brand">{index}</span> : null}
       <h2 className={`label ${dark ? "text-paper" : "text-ink"}`}>{label}</h2>
       {href ? (
         <RecircLink
           href={href}
           module={`section_${label.toLowerCase().replace(/\s+/g, "_")}`}
-          className={`ulink ml-auto text-[12px] font-medium ${
+          className={`ml-auto inline-flex min-h-11 items-center text-[13px] font-medium underline-offset-4 hover:underline ${
             dark ? "text-paper/70 hover:text-paper" : "text-muted"
           }`}
         >

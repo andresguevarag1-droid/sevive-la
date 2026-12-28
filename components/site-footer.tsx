@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { site, verticalsVisibles, socialLinks } from "@/lib/site";
 import { getCampanaActiva } from "@/lib/sanity/campana";
+import { getDinamicasAbiertas } from "@/lib/sanity/dinamica";
+import { getBeneficiosTodos } from "@/lib/sanity/listados";
+import { getEstadoEnVivo } from "@/lib/sanity/transmision";
 import { InstagramIcon, TikTokIcon } from "@/components/icons";
 
 const socialIcons = {
@@ -14,9 +17,17 @@ const socialIcons = {
  * Enlaza las bases de la campaña activa (si hay).
  */
 export async function SiteFooter() {
-  const campana = await getCampanaActiva();
+  const [campana, dinamicas, beneficios, enVivo] = await Promise.all([
+    getCampanaActiva(),
+    getDinamicasAbiertas(),
+    getBeneficiosTodos(),
+    getEstadoEnVivo(),
+  ]);
+  // Lo que hoy no tiene contenido no se anuncia (la URL sigue respondiendo).
+  const hayDinamicas = Boolean(campana) || dinamicas.length > 0;
+  const hayEnVivo = Boolean(enVivo.activa || enVivo.proxima);
 
-  // Mapa del sitio completo: toda página pública tiene su link aquí.
+  // Mapa del sitio: toda página pública CON contenido tiene su link aquí.
   const columnas: { titulo: string; links: { href: string; label: string }[] }[] = [
     {
       titulo: "Secciones",
@@ -28,10 +39,13 @@ export async function SiteFooter() {
         { href: "/agenda", label: "Agenda" },
         { href: "/mi-agenda", label: "Mi agenda" },
         { href: "/videos", label: "Videos" },
-        { href: "/en-vivo", label: "En vivo" },
+        { href: "/que-hacer/hoy", label: "Qué hacer hoy" },
+        { href: "/que-hacer/este-fin-de-semana", label: "Este fin de semana" },
+        { href: "/que-hacer/gratis", label: "Planes gratis" },
+        ...(hayEnVivo ? [{ href: "/en-vivo", label: "En vivo" }] : []),
         { href: "/capitulos", label: "Capítulos" },
-        { href: "/promociones", label: "Cuponera" },
-        { href: "/dinamicas", label: "Dinámicas" },
+        ...(beneficios.length > 0 ? [{ href: "/promociones", label: "Cuponera" }] : []),
+        ...(hayDinamicas ? [{ href: "/dinamicas", label: "Dinámicas" }] : []),
         ...(campana ? [{ href: "/participar", label: "Participá" }] : []),
         { href: "/buscar", label: "Buscar" },
         { href: "/#boletin", label: "Boletín" },
@@ -42,6 +56,7 @@ export async function SiteFooter() {
       links: [
         { href: "/nosotros", label: "Nosotros" },
         { href: "/comunidad", label: "Comunidad" },
+        { href: "/publica-tu-evento", label: "Publicá tu evento" },
         { href: "/marcas", label: "Para marcas" },
       ],
     },
@@ -123,12 +138,12 @@ export async function SiteFooter() {
             {columnas.map((col) => (
               <div key={col.titulo}>
                 <p className="label text-paper/60">{col.titulo}</p>
-                <ul className="mt-4 space-y-2.5">
+                <ul className="mt-2">
                   {col.links.map((l) => (
                     <li key={l.href}>
                       <Link
                         href={l.href}
-                        className="ulink text-sm text-paper/80 hover:text-paper"
+                        className="inline-flex min-h-11 items-center text-sm text-paper/80 hover:text-paper hover:underline"
                       >
                         {l.label}
                       </Link>

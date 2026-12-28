@@ -16,7 +16,7 @@ export async function getSlugsDeTipo(
       // Las crónicas programadas (fecha futura) no se prerenderizan: aún
       // no están publicadas.
       /* groq */ `*[_type == $tipo && defined(slug.current) &&
-        (_type != "cronica" || !defined(fecha) || fecha <= now())][0...200].slug.current`,
+        (_type != "cronica" || !defined(fecha) || fecha <= now())][0...1000].slug.current`,
       { tipo },
       { next: { revalidate: 3600 } }
     );
@@ -63,7 +63,7 @@ export async function getUltimaEdicionPorTipo(
   if (!sanityConfigured) return {};
   try {
     const raw = await client.fetch<{ slug: string; updatedAt: string }[]>(
-      /* groq */ `*[_type == $tipo && defined(slug.current)][0...200]{
+      /* groq */ `*[_type == $tipo && defined(slug.current)][0...1000]{
         "slug": slug.current, "updatedAt": _updatedAt
       }`,
       { tipo },

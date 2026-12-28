@@ -19,8 +19,9 @@ const CSP = [
   "font-src 'self'",
   // www.facebook.com = eventos del Meta Pixel (fbevents.js manda ahí, no a connect.facebook.net).
   "connect-src 'self' https://*.posthog.com https://*.sanity.io https://*.supabase.co https://challenges.cloudflare.com https://vitals.vercel-insights.com https://www.facebook.com",
+  // instagram = el visor de videos (se carga solo cuando la persona abre uno);
   // youtube-nocookie = el player de /en-vivo y /capitulos (modo privacidad).
-  "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com",
+  "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.instagram.com",
   "worker-src 'self' blob:",
   "base-uri 'self'",
   "form-action 'self'",

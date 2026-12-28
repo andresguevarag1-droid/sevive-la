@@ -36,8 +36,9 @@ CTA magenta) — no hay que diseñar nada.
 | `/api/admin/revisar-articulos` | Diario 13:15 UTC (7:15 CR) | Corrige con IA el estilo de los borradores del robot y PUBLICA los completos; los esqueletos con `[COMPLETAR: …]` quedan corregidos en borrador para el equipo |
 | `/api/cron/reels` | Diario 15:00 UTC (9:00 CR) | Trae los reels nuevos de @sevive.la a la videoteca (con miniatura propia) |
 | `/api/cron/ig-eventos` | Diario 16:00 UTC (10:00 CR) | Lee los posts nuevos de @sevive.la: si anuncian un evento, lo crea en la agenda (con el arte del post) y el cron de artículos le escribe su guía |
-| `/api/cron/capitulos` | Lunes y martes 17:00 UTC (11:00 CR) | Trae los videos nuevos del canal de YouTube del show a /capitulos (feed público, sin API). Necesita `YOUTUBE_CHANNEL_ID` en Vercel — sirve el **@handle tal cual** (ej. `@SeViveLatam`) o el ID `UC…`. Respaldo manual: Studio → 📺 Capítulos → pegar el enlace |
+| `/api/cron/capitulos` | Lunes y martes 17:00 UTC (11:00 CR) | Trae los videos nuevos del canal de YouTube del show a /capitulos (feed público, sin API). El canal oficial ya viene en el código; `YOUTUBE_CHANNEL_ID` solo hace falta si cambia. Asigna la temporada según la fecha de estreno en Studio → 🎬 Temporadas. Respaldo manual: Studio → 📺 Capítulos → pegar el enlace |
 | `/api/cron/destacadas` | Lunes 13:30 UTC (7:30 CR) | Renueva el "Destacado" del home con las 3 crónicas más leídas de la semana (datos de PostHog; si falta lectoría, completa con lo más reciente). Necesita `POSTHOG_PERSONAL_API_KEY` + `POSTHOG_PROJECT_ID` en Vercel: [us.posthog.com](https://us.posthog.com) → Settings → *Personal API keys* (crear una con permiso de lectura de Query) y el *Project ID* está en Settings → Project |
+| `/api/cron/salud-contenido` | Diario 13:30 UTC (7:30 CR) | Avisa por correo a hola@sevive.la (o a `CONTENT_ALERT_EMAIL`) si quedan menos de 10 planes por venir, si no sale la guía del finde o si falta el token de Instagram. Máximo un correo por semana por el mismo problema |
 
 Todos son idempotentes: aunque corran dos veces, nadie recibe un correo
 repetido (tabla `email_log`) ni se duplica un artículo o reel (_id
@@ -96,8 +97,8 @@ Ads. Hoy está **dormido** — solo falta el ID del Pixel:
 2. En **Vercel → Settings → Environment Variables** agregá:
    - `NEXT_PUBLIC_META_PIXEL_ID` = ese número
 3. **Redeploy.** Con eso:
-   - El Pixel carga en el sitio (solo para quien acepta cookies de
-     analítica en el banner — igual que PostHog, Ley 8968)
+   - El Pixel carga en el sitio solo para quien acepta **Publicidad** en el
+     banner, un permiso separado del de analítica (Ley 8968)
    - Cada participación exitosa en una campaña dispara `Lead` en Meta,
      con el slug de la campaña como `content_name`
 4. Probá: participá vos mismo en la dinámica activa → en Events Manager,
@@ -105,6 +106,20 @@ Ads. Hoy está **dormido** — solo falta el ID del Pixel:
 
 No hace falta ninguna conexión de Meta Ads en Claude para esto — es una
 variable de entorno, como todas las demás integraciones del sitio.
+
+## 🎬 Estrenar una temporada del show
+
+1. Studio → **🎬 Temporadas del show** → abrí la temporada (o creá una).
+2. Poné la **fecha de estreno**. Hasta ese día /capitulos muestra el anuncio y
+   junta correos con el interés `temporada-N`.
+3. Desde el estreno, el robot asigna los capítulos nuevos a esa temporada y
+   aparece el selector de temporadas.
+
+## 📥 Eventos que envían los organizadores
+
+`/publica-tu-evento` crea un **borrador** (nunca publica). Se revisan en Studio →
+Agenda → **📥 Enviados por organizadores**. El contacto de quien envía queda en
+Supabase (`brand_leads`), no en Sanity.
 
 ## 🔴 Transmitir en vivo desde OBS — gratis, vía YouTube oculto
 

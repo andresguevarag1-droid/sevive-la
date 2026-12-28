@@ -43,6 +43,13 @@ export const capitulo = defineType({
       validation: (rule) => rule.min(1).max(999),
     }),
     defineField({
+      name: "temporada",
+      title: "Temporada",
+      type: "number",
+      description: "Vacío = temporada 1. El robot la pone solo en los capítulos nuevos.",
+      validation: (rule) => rule.integer().min(1).max(50),
+    }),
+    defineField({
       name: "fecha",
       title: "Fecha de emisión",
       type: "datetime",

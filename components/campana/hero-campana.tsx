@@ -62,7 +62,7 @@ export function HeroCampana({
       style={{ background: fondo }}
     >
       {/* estrellas decorativas con titileo lento (se apaga con reduced-motion) */}
-      <Estrella size={54} color={estrellas[0]} className="twinkle absolute left-[4%] top-8 opacity-80" />
+      <Estrella size={54} color={estrellas[0]} className="twinkle absolute left-[4%] top-8 hidden opacity-80 xl:block" />
       <Estrella
         size={30}
         color={estrellas[1]}

@@ -4,11 +4,13 @@ import { getEventosProximos, type EventoAgenda } from "@/lib/sanity/listados";
 import { verticalsVisibles, type VerticalSlug } from "@/lib/site";
 import { verticalColor, verticalColorTexto } from "@/lib/content";
 import { CategoryLabel } from "@/components/kicker";
+import { WeekIndex } from "@/components/week-index";
 import { CorazonGuardar } from "@/components/agenda/corazon-guardar";
 import { BoletinAgenda } from "@/components/agenda/boletin-agenda";
 import { TrackClicks } from "@/components/track-clicks";
 import { JsonLd } from "@/components/json-ld";
 import { site } from "@/lib/site";
+import { diaCR, enCurso, filtrarRango } from "@/lib/agenda-fechas";
 
 export const metadata: Metadata = {
   title: "Agenda",
@@ -25,43 +27,9 @@ const filtros: { key: Filtro; label: string }[] = [
   { key: "finde", label: "Fin de semana" },
 ];
 
-/** Día calendario (YYYY-MM-DD) de un ISO en hora de Costa Rica (UTC-6, sin DST). */
-function diaCR(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Costa_Rica",
-  }).format(d);
-}
-
-/** Aplica el filtro de fecha sobre la lista (en hora de Costa Rica).
- *  Un evento "en curso" (con fin) cuenta en todo día que abarca. */
+/** Aplica el filtro de fecha. Un evento "en curso" cuenta en todo día que abarca. */
 function filtrar(items: EventoAgenda[], filtro: Filtro): EventoAgenda[] {
-  if (filtro === "todos") return items;
-  const hoy = diaCR(new Date().toISOString());
-  const abarca = (e: EventoAgenda, desde: string, hasta: string) => {
-    if (!e.inicio) return false;
-    const ini = diaCR(e.inicio);
-    const fin = e.fin ? diaCR(e.fin) : ini;
-    return ini <= hasta && fin >= desde;
-  };
-  if (filtro === "hoy") {
-    return items.filter((e) => abarca(e, hoy, hoy));
-  }
-  // Fin de semana: viernes a domingo de la semana en curso (o el actual si ya empezó).
-  const ahora = new Date();
-  const dowCR = new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    timeZone: "America/Costa_Rica",
-  }).format(ahora);
-  const indice: Record<string, number> = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
-  const dow = indice[dowCR] ?? 1;
-  const haciaViernes = 5 - dow; // negativo si ya es finde (retrocede al viernes en curso)
-  const viernes = new Date(ahora.getTime() + haciaViernes * 86400000);
-  const domingo = new Date(viernes.getTime() + 2 * 86400000);
-  const desde = diaCR(viernes.toISOString());
-  const hasta = diaCR(domingo.toISOString());
-  return items.filter((e) => abarca(e, desde, hasta));
+  return filtro === "todos" ? items : filtrarRango(items, filtro);
 }
 
 /** Partes del bloque de fecha estilo calendario de pared (hora CR). */
@@ -122,8 +90,6 @@ export default async function AgendaPage({
   // temporadas) van en un grupo "En curso" al inicio; el mock sin ISO, al final.
   const hoyCR = diaCR(new Date().toISOString());
   const mananaCR = diaCR(new Date(Date.now() + 86400000).toISOString());
-  const enCurso = (e: EventoAgenda) =>
-    Boolean(e.inicio && e.fin && diaCR(e.inicio) < hoyCR && new Date(e.fin) >= new Date());
   const grupos = new Map<string, EventoAgenda[]>();
   for (const e of eventos) {
     const key = enCurso(e)
@@ -164,7 +130,7 @@ export default async function AgendaPage({
                 location: {
                   "@type": "Place",
                   name: e.lugarNombre ?? "Costa Rica",
-                  address: { "@type": "PostalAddress", addressCountry: "CR" },
+                  address: { "@type": "PostalAddress", addressCountry: e.pais ?? "CR" },
                 },
                 organizer: { "@type": "Organization", name: site.name, url: site.url },
                 ...(e.href ? { url: `${site.url}${e.href}` } : {}),
@@ -265,7 +231,7 @@ export default async function AgendaPage({
         {diasConEventos.length > 2 ? (
           <nav
             aria-label="Ir a un día"
-            className="sticky top-[41px] z-30 -mx-4 mt-6 overflow-x-auto border-b border-rule bg-paper px-4 py-2.5"
+            className="sticky top-[45px] z-30 -mx-4 mt-6 overflow-x-auto border-b border-rule bg-paper px-4 py-2.5"
           >
             <div className="flex w-max items-center gap-2">
               {diasConEventos.slice(0, 14).map((dia) => {
@@ -292,7 +258,7 @@ export default async function AgendaPage({
                           }
                     }
                   >
-                    {esHoy ? "Hoy" : esManana ? "Mañana" : `${cap(p.semana)} ${p.dia}`}
+                    {esHoy ? "Hoy" : esManana ? "Mañana" : `${cap(p.semana)} ${p.dia} ${p.mes}`}
                   </a>
                 );
               })}
@@ -314,16 +280,26 @@ export default async function AgendaPage({
                   ? "Este fin de semana aún no tiene eventos registrados."
                   : "La agenda se está cocinando."}
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
-            Probá con otro filtro o volvé pronto: el equipo publica planes toda
-            la semana.
-          </p>
-          <Link
-            href="/agenda"
-            className="pressable mt-8 inline-block bg-brand px-6 py-3 text-sm font-semibold uppercase tracking-wide text-brand-ink transition-colors hover:bg-brand-hover"
-          >
-            Ver toda la agenda
-          </Link>
+          {todos.length > 0 ? (
+            <>
+              <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
+                Pero hay más planes en camino. Esto es lo más próximo.
+              </p>
+              <div className="mx-auto mt-8 max-w-2xl text-left">
+                <WeekIndex items={todos.slice(0, 5)} />
+              </div>
+              <Link
+                href="/agenda"
+                className="pressable mt-8 inline-block bg-brand px-6 py-3 text-sm font-semibold uppercase tracking-wide text-brand-ink transition-colors hover:bg-brand-hover"
+              >
+                Ver toda la agenda
+              </Link>
+            </>
+          ) : (
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
+              Dejá tu correo aquí abajo y te mandamos los planes cada jueves.
+            </p>
+          )}
         </div>
       ) : (
         <div className="mt-10">
@@ -452,6 +428,13 @@ export default async function AgendaPage({
 
       {/* ── Captura contextual: la agenda por correo ── */}
       <BoletinAgenda />
+
+      <p className="mt-8 text-sm text-muted">
+        ¿Organizás un evento?{" "}
+        <Link href="/publica-tu-evento" className="inline-flex min-h-11 items-center font-semibold text-brand underline">
+          Publicalo gratis en la agenda
+        </Link>
+      </p>
     </section>
   );
 }

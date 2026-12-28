@@ -77,7 +77,7 @@ const formatos = [
   },
   {
     title: "Boletín",
-    body: "Presencia en el correo semanal que la audiencia abre para planear su fin de semana, segmentado por los seis intereses.",
+    body: "Presencia en el correo semanal que la audiencia abre para planear su fin de semana, segmentado por intereses.",
   },
 ];
 
@@ -101,7 +101,7 @@ export default async function MarcasPage() {
           {site.name} conecta a tu marca con personas en Costa Rica que ya
           están decidiendo qué vivir: dónde comer, qué evento ir a ver, a dónde
           escaparse. Datos primarios con consentimiento (Ley 8968), segmentados
-          por seis verticales de interés — y cada campaña se entrega con
+          por {verticalsVisibles.length} áreas de interés — y cada campaña se entrega con
           métricas, no con capturas de pantalla.
         </p>
       </header>

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/legal/privacidad" },
 };
 
-const ACTUALIZACION = "1 de agosto de 2026";
+const ACTUALIZACION = "28 de diciembre de 2026";
 
 export default function PrivacidadPage() {
   return (
@@ -82,7 +82,17 @@ export default function PrivacidadPage() {
           <li>
             <strong>Uso del sitio:</strong> métricas de navegación de primera
             parte (páginas vistas, interacciones), asociadas a un identificador
-            anónimo. No usamos rastreadores publicitarios de terceros.
+            anónimo, solo si aceptás la analítica en el aviso de cookies.
+          </li>
+          <li>
+            <strong>Medición de anuncios:</strong> solo si aceptás la
+            publicidad en el aviso de cookies, el píxel de Meta recibe las
+            páginas que visitás y el aviso de que participaste en una dinámica.
+            No le enviamos tu nombre, correo ni teléfono por esa vía.
+          </li>
+          <li>
+            <strong>Publicá tu evento:</strong> si nos enviás un evento, tu
+            nombre, correo y teléfono (opcional) para coordinar la publicación.
           </li>
         </ul>
 
@@ -124,7 +134,8 @@ export default function PrivacidadPage() {
           Sanity (gestión del contenido editorial), Cloudflare (verificación
           anti-bots Turnstile, que procesa tu dirección IP al enviar un
           formulario), Upstash (límites anti-abuso) y — solo si aceptás la
-          analítica en el aviso de cookies — PostHog (métricas de uso).
+          analítica en el aviso de cookies — PostHog (métricas de uso). Si aceptás la publicidad, Meta Platforms
+          recibe datos de tu visita y los trata según su propia política.
           Varios de estos proveedores procesan datos en Estados Unidos u otros
           países: al aceptar esta política consentís esa transferencia
           internacional, que se realiza con proveedores que aplican medidas de

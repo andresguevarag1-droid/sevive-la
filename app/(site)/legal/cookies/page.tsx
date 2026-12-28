@@ -6,11 +6,11 @@ import { PreferenciasCookies } from "@/components/preferencias-cookies";
 export const metadata: Metadata = {
   title: "Política de Cookies",
   description:
-    "Qué cookies usa SeViveLa: solo cookies propias y métricas de primera parte, sin rastreadores publicitarios de terceros.",
+    "Qué cookies usa SeViveLa, cuáles funcionan siempre y cuáles solo con tu permiso: analítica del sitio y medición de anuncios con Meta.",
   alternates: { canonical: "/legal/cookies" },
 };
 
-const ACTUALIZACION = "5 de agosto de 2026";
+const ACTUALIZACION = "28 de diciembre de 2026";
 
 export default function CookiesPage() {
   return (
@@ -49,30 +49,45 @@ export default function CookiesPage() {
             el almacenamiento local de tu navegador tus planes guardados
             (sv_favoritos), tus cupones reclamados (sv_cupones), el correo de
             tu respaldo de agenda (sv_agenda_correo) y tu decisión sobre este
-            aviso (sv_consent_v2). Nada de eso sale de tu dispositivo salvo
+            aviso (sv_consent_v3). Nada de eso sale de tu dispositivo salvo
             que uses las funciones que lo envían (p. ej. respaldar tu agenda).
           </li>
         </ul>
 
-        <h2>2. Lo que corre solo si aceptás</h2>
+        <h2>2. Lo que corre solo si lo aceptás</h2>
         <ul>
           <li>
             <strong>Analítica de producto (PostHog):</strong> mide qué
             secciones e interacciones se usan, con un identificador propio.
-            Solo se carga si tocás &laquo;Aceptar&raquo; en el aviso.
+            Solo se carga si aceptás la analítica en el aviso.
           </li>
           <li>
             <strong>Atribución de origen (sv_attr):</strong> si llegaste desde
             una campaña (parámetros UTM o similares), guardamos ese origen por
-            hasta 90 días para saber qué canal te trajo. También requiere tu
-            aceptación.
+            hasta 90 días para saber qué canal te trajo. También requiere que
+            aceptés la analítica.
+          </li>
+          <li>
+            <strong>Publicidad (píxel de Meta):</strong> es un permiso aparte.
+            Si lo aceptás, Meta (Facebook e Instagram) recibe las páginas que
+            visitás en este sitio y el aviso de que participaste en una
+            dinámica, y puede asociarlo a tu cuenta mediante sus propias
+            cookies. Lo usamos para saber qué anuncios funcionan y para mostrar
+            los nuestros a personas con intereses parecidos. Meta trata esos
+            datos según{" "}
+            <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">
+              su propia política de privacidad
+            </a>
+            .
           </li>
         </ul>
 
-        <h2>3. Lo que NO usamos</h2>
+        <h2>3. Videos de Instagram y YouTube</h2>
         <p>
-          No usamos píxeles publicitarios ni rastreadores de terceros que te
-          sigan por internet.
+          Los videos de Instagram se cargan solo cuando los abrís; en ese
+          momento Instagram recibe tu visita y puede usar sus propias cookies.
+          Los de YouTube usan su modo de privacidad mejorada, que no guarda
+          cookies hasta que les das reproducir.
         </p>
 
         <h2>4. Cambiar tu decisión</h2>

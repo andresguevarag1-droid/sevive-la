@@ -17,7 +17,14 @@ import { isValidEmail } from "@/lib/validation/client";
 
 type Status = "idle" | "sending" | "ok" | "error";
 
-export function AvisameEnVivo() {
+export function AvisameEnVivo({
+  interes = "en-vivo",
+  exito = "Cuando arranquemos una transmisión, te llega el aviso al correo.",
+}: {
+  /** Interés declarado con el que queda segmentada la persona. */
+  interes?: string;
+  exito?: string;
+} = {}) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -54,7 +61,7 @@ export function AvisameEnVivo() {
           turnstileToken,
           website: honeypot,
           utm: utmEnvio(),
-          intereses: ["en-vivo"],
+          intereses: [interes],
         }),
       });
       const data = (await res.json().catch(() => null)) as
@@ -62,7 +69,7 @@ export function AvisameEnVivo() {
         | null;
       if (res.ok && data?.ok) {
         setPorConfirmar(Boolean(data.confirmar));
-        track("envivo_avisame", {});
+        track("envivo_avisame", { interes });
         setStatus("ok");
       } else {
         setStatus("error");
@@ -87,7 +94,7 @@ export function AvisameEnVivo() {
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {porConfirmar
               ? "Te enviamos un enlace para confirmar. Si no lo ves, revisá la carpeta de spam."
-              : "Cuando arranquemos una transmisión, te llega el aviso al correo."}
+              : exito}
           </p>
         </div>
       ) : (

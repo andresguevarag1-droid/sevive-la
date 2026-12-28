@@ -140,7 +140,7 @@ export function HeroCampanaCarrusel({
       </div>
 
       {/* ── Puntos: uno por campaña, con el activo alargado ── */}
-      <div className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-2" role="group" aria-label="Elegir destacado">
+      <div className="absolute inset-x-0 bottom-4 flex items-center justify-center" role="group" aria-label="Elegir destacado">
         {slides.map((s, i) => (
           <button
             key={s.id}
@@ -148,7 +148,7 @@ export function HeroCampanaCarrusel({
             aria-pressed={i === indice}
             aria-label={`Destacado ${i + 1}: ${s.titulo}`}
             onClick={() => ir(i, true)}
-            className="pressable flex h-6 min-w-6 items-center justify-center"
+            className="pressable flex h-11 min-w-11 items-center justify-center"
           >
             <span
               aria-hidden

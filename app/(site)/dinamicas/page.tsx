@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDinamicasAbiertas } from "@/lib/sanity/dinamica";
+import { getCampanasActivas } from "@/lib/sanity/campana";
+import { SubscribeEditorial } from "@/components/subscribe-editorial";
 import { EditorialImage } from "@/components/editorial-image";
 import { CategoryLabel } from "@/components/kicker";
 import { JsonLd } from "@/components/json-ld";
@@ -16,9 +18,31 @@ export const metadata: Metadata = {
 };
 
 export default async function DinamicasPage() {
-  const dinamicas = await getDinamicasAbiertas();
+  // Los sorteos grandes son "campaña" y los pequeños "dinámica": para la
+  // persona son lo mismo, así que aquí se listan juntos.
+  const [campanas, abiertas] = await Promise.all([
+    getCampanasActivas(),
+    getDinamicasAbiertas(),
+  ]);
+  const dinamicas = [
+    ...campanas.map((c) => ({
+      id: c.id,
+      slug: c.slug,
+      title: c.titulo,
+      vertical: c.vertical,
+      premio: c.premio,
+      imagen: c.imagenHero,
+      imagenAlt: c.imagenHeroAlt,
+      inicio: c.inicia,
+      cierre: c.termina,
+      marca: c.patrocinador,
+      patrocinado: c.patrocinado,
+    })),
+    ...abiertas,
+  ];
 
   return (
+    <>
     <section className="mx-auto max-w-6xl px-4 py-10 md:py-14">
       <header>
         <p className="label text-brand">Participá gratis</p>
@@ -52,20 +76,16 @@ export default async function DinamicasPage() {
 
       {dinamicas.length === 0 ? (
         /* ── Estado vacío ── */
-        <div className="py-16 text-center md:py-24">
-          <p className="label text-faint">Por ahora nada abierto</p>
-          <h2 className="mx-auto mt-3 max-w-lg text-2xl">
-            No hay dinámicas activas en este momento.
-          </h2>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
-            Suscribite al boletín y te avisamos apenas abra la próxima.
+        <div className="mt-8 border-t border-rule pt-6">
+          <h2 className="max-w-lg text-2xl">No hay dinámicas abiertas en este momento.</h2>
+          <p className="mt-3 max-w-md leading-relaxed text-muted">
+            Dejá tu correo aquí abajo y te avisamos apenas abra la próxima. Mientras
+            tanto,{" "}
+            <Link href="/agenda" className="font-semibold text-brand underline">
+              mirá los planes que vienen
+            </Link>
+            .
           </p>
-          <Link
-            href="/"
-            className="pressable mt-8 inline-block bg-brand px-6 py-3 text-sm font-semibold uppercase tracking-wide text-brand-ink transition-colors hover:bg-brand-hover"
-          >
-            Volver a la portada
-          </Link>
         </div>
       ) : (
         <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 md:grid-cols-3">
@@ -95,5 +115,7 @@ export default async function DinamicasPage() {
         </div>
       )}
     </section>
+    {dinamicas.length === 0 ? <SubscribeEditorial /> : null}
+    </>
   );
 }

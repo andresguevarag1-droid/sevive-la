@@ -123,7 +123,7 @@ export function PortadaCarrusel({
       </div>
 
       {/* ── Puntos: uno por portada, con el activo alargado ── */}
-      <div className="mt-5 flex items-center justify-center gap-2" role="group" aria-label="Elegir portada">
+      <div className="mt-2 flex items-center justify-center" role="group" aria-label="Elegir portada">
         {stories.map((s, i) => (
           <button
             key={s.id}
@@ -131,7 +131,7 @@ export function PortadaCarrusel({
             aria-pressed={i === indice}
             aria-label={`Portada ${i + 1}: ${s.title}`}
             onClick={() => ir(i, true)}
-            className="pressable flex h-6 min-w-6 items-center justify-center"
+            className="pressable flex h-11 min-w-11 items-center justify-center"
           >
             <span
               aria-hidden

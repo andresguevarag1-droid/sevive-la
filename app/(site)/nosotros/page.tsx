@@ -28,8 +28,8 @@ export default function NosotrosPage() {
         </p>
         <p>
           No somos un directorio ni un agregador: somos una redacción que sale,
-          come, camina y baila lo que recomienda. Contamos el país en seis
-          secciones — {verticalsVisibles.map((v) => v.name.toLowerCase()).join(", ")} —
+          come, camina y baila lo que recomienda. Contamos el país en{" "}
+          {verticalsVisibles.length} secciones — {verticalsVisibles.map((v) => v.name.toLowerCase()).join(", ")} —
           y en los formatos donde la gente realmente descubre planes: crónicas,
           video vertical, agenda y beneficios.
         </p>

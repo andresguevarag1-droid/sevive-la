@@ -2,18 +2,21 @@
 
 /**
  * Banner de consentimiento (D4, Ley 8968):
- * - Nada premarcado; dos opciones con el mismo peso visual.
- * - "Aceptar" habilita la analítica de producto (PostHog) vía evento.
- * - "Solo esenciales" deja únicamente lo funcional y la medición sin cookies.
+ * - Nada premarcado; aceptar y rechazar tienen el mismo peso visual.
+ * - Dos permisos SEPARADOS: analítica (PostHog) y publicidad (píxel de Meta).
+ * - "Elegir" abre las dos casillas, apagadas, para decidir una por una.
  * - Registra versión + fecha de la decisión; subir CONSENT_VERSION re-pregunta.
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getConsentimiento, setConsentimiento } from "@/lib/analytics/consent";
+import { getConsentimiento, setConsentimiento, type Decision } from "@/lib/analytics/consent";
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);
   const [entrando, setEntrando] = useState(false);
+  const [eligiendo, setEligiendo] = useState(false);
+  const [analitica, setAnalitica] = useState(false);
+  const [publicidad, setPublicidad] = useState(false);
 
   useEffect(() => {
     try {
@@ -28,8 +31,8 @@ export function CookieBanner() {
 
   if (!visible) return null;
 
-  function decidir(analitica: boolean) {
-    setConsentimiento(analitica);
+  function decidir(decision: Decision) {
+    setConsentimiento(decision);
     setEntrando(false);
     setTimeout(() => setVisible(false), 240);
   }
@@ -49,28 +52,75 @@ export function CookieBanner() {
         style={{ background: "var(--color-ink)" }}
       >
         <p className="text-[13px] leading-relaxed text-paper/85">
-          Usamos cookies propias esenciales y, solo si aceptás, medición anónima
-          de uso para mejorar el sitio. Sin rastreo publicitario de terceros.{" "}
+          Además de lo esencial, con tu permiso medimos cómo se usa el sitio y
+          compartimos tu visita con Meta para medir nuestros anuncios.{" "}
           <Link href="/legal/cookies" className="underline hover:text-paper">
             Política de cookies
           </Link>
         </p>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <button
-            type="button"
-            onClick={() => decidir(true)}
-            className="pressable min-h-11 flex-1 bg-brand px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-brand-ink transition-colors hover:bg-brand-hover"
-          >
-            Aceptar
-          </button>
-          <button
-            type="button"
-            onClick={() => decidir(false)}
-            className="pressable min-h-11 flex-1 border border-paper/40 px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-paper transition-colors hover:border-paper"
-          >
-            Solo esenciales
-          </button>
-        </div>
+
+        {eligiendo ? (
+          <fieldset className="mt-3 border-t border-paper/20 pt-1">
+            <legend className="sr-only">Elegí qué permitís</legend>
+            <label className="flex min-h-11 items-start gap-3 py-2 text-[13px] leading-snug text-paper/85">
+              <input
+                type="checkbox"
+                checked={analitica}
+                onChange={(e) => setAnalitica(e.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0"
+              />
+              <span>
+                <strong className="text-paper">Analítica.</strong> Qué secciones se
+                usan, para mejorar el sitio.
+              </span>
+            </label>
+            <label className="flex min-h-11 items-start gap-3 py-2 text-[13px] leading-snug text-paper/85">
+              <input
+                type="checkbox"
+                checked={publicidad}
+                onChange={(e) => setPublicidad(e.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0"
+              />
+              <span>
+                <strong className="text-paper">Publicidad.</strong> El píxel de Meta
+                mide los anuncios de Facebook e Instagram.
+              </span>
+            </label>
+            <button
+              type="button"
+              onClick={() => decidir({ analitica, publicidad })}
+              className="pressable mt-2 min-h-11 w-full bg-brand px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-brand-ink transition-colors hover:bg-brand-hover"
+            >
+              Guardar mi elección
+            </button>
+          </fieldset>
+        ) : (
+          <>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => decidir({ analitica: true, publicidad: true })}
+                className="pressable min-h-11 border border-paper/40 px-3 py-2.5 text-sm font-bold text-paper transition-colors hover:border-paper"
+              >
+                Aceptar todo
+              </button>
+              <button
+                type="button"
+                onClick={() => decidir({ analitica: false, publicidad: false })}
+                className="pressable min-h-11 border border-paper/40 px-3 py-2.5 text-sm font-bold text-paper transition-colors hover:border-paper"
+              >
+                Solo esenciales
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEligiendo(true)}
+              className="mt-1 min-h-11 w-full text-[13px] font-semibold text-paper/85 underline hover:text-paper"
+            >
+              Elegir qué permito
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

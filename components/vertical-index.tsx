@@ -4,7 +4,7 @@ import { verticalsVisibles, type VerticalSlug } from "@/lib/site";
 import { ArrowRightIcon } from "@/components/icons";
 
 /**
- * Secciones como CARTEL DE FESTIVAL: seis bandas apiladas a lo ancho en la
+ * Secciones como CARTEL DE FESTIVAL: bandas apiladas a lo ancho en la
  * paleta del flyer, nombre gigante en serif, ÍCONO TEMÁTICO fantasma de
  * fondo (sin números), verbo como pill y estrella al hover. Sólidos planos.
  * (En la banda amarilla el texto va morado profundo, como en el flyer.)
@@ -36,7 +36,7 @@ const FLYER_PALETTE: Record<VerticalSlug, Paleta> = {
     pill: "rgba(255,255,255,0.5)",
   },
   cultura: {
-    bg: "#22A8B7",
+    bg: "#0F7480", // turquesa del flyer oscurecido: blanco encima da 5,5:1
     text: "#ffffff",
     sub: "rgba(255,255,255,0.9)",
     ghost: "rgba(255,255,255,0.28)",
@@ -45,16 +45,16 @@ const FLYER_PALETTE: Record<VerticalSlug, Paleta> = {
   experiencias: {
     bg: "#DC138A",
     text: "#ffffff",
-    sub: "rgba(255,255,255,0.92)",
+    sub: "#ffffff",
     ghost: "rgba(255,255,255,0.30)",
     pill: "rgba(255,255,255,0.55)",
   },
   ocio: {
     bg: "#FA872E",
-    text: "#ffffff",
-    sub: "rgba(255,255,255,0.92)",
-    ghost: "rgba(255,255,255,0.30)",
-    pill: "rgba(255,255,255,0.55)",
+    text: "#2C1063", // morado profundo: el blanco no llegaba a 4,5:1
+    sub: "#2C1063",
+    ghost: "rgba(44,16,99,0.20)",
+    pill: "rgba(44,16,99,0.5)",
   },
   gastronomia: {
     bg: "#c22a20",
@@ -65,15 +65,15 @@ const FLYER_PALETTE: Record<VerticalSlug, Paleta> = {
   },
   turismo: {
     bg: "#a190d2",
-    text: "#ffffff",
-    sub: "rgba(255,255,255,0.95)",
-    ghost: "rgba(255,255,255,0.32)",
-    pill: "rgba(255,255,255,0.6)",
+    text: "#1a1526",
+    sub: "#1a1526",
+    ghost: "rgba(26,21,38,0.18)",
+    pill: "rgba(26,21,38,0.5)",
   },
   "estilo-de-vida": {
     bg: "#F9ED48",
     text: "#2C1063", // morado profundo sobre amarillo, como el flyer
-    sub: "rgba(44,16,99,0.85)",
+    sub: "#2C1063",
     ghost: "rgba(44,16,99,0.24)",
     pill: "rgba(44,16,99,0.5)",
   },

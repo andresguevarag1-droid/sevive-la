@@ -6,22 +6,22 @@
  * y recarga: el aviso vuelve a aparecer para decidir de nuevo.
  */
 import { useEffect, useState } from "react";
-import { getConsentimiento } from "@/lib/analytics/consent";
+import { getConsentimiento, olvidarConsentimiento } from "@/lib/analytics/consent";
 
 export function PreferenciasCookies() {
   const [decision, setDecision] = useState<string | null>(null);
 
   useEffect(() => {
     const c = getConsentimiento();
-    setDecision(c === null ? null : c.analitica ? "aceptada" : "rechazada");
+    setDecision(
+      c === null
+        ? null
+        : `analítica ${c.analitica ? "aceptada" : "rechazada"}, publicidad ${c.publicidad ? "aceptada" : "rechazada"}`
+    );
   }, []);
 
   const reabrir = () => {
-    try {
-      localStorage.removeItem("sv_consent_v2");
-    } catch {
-      /* sin memoria local */
-    }
+    olvidarConsentimiento();
     location.reload();
   };
 
@@ -29,8 +29,8 @@ export function PreferenciasCookies() {
     <div className="card mt-6 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
       <p className="m-0 text-sm text-muted">
         {decision === null
-          ? "Todavía no elegiste tus preferencias de analítica."
-          : `Tu decisión actual: analítica ${decision}.`}
+          ? "Todavía no elegiste tus preferencias."
+          : `Tu decisión actual: ${decision}.`}
       </p>
       <button
         type="button"

@@ -90,6 +90,13 @@ h2,
   letter-spacing: -0.01em;
 }
 
+/* Un h2 con aspecto de etiqueta es etiqueta: sans, no la serif de titulares. */
+h2.label {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
 /* En capa base: si quedara global (sin capa), pisaría los text-* de Tailwind
    en todos los links (ej. CTA lila con letra blanca). */
 @layer base {

@@ -42,6 +42,8 @@ export type Campana = {
   /** Pregunta de selección opcional al final del formulario (ej. tema favorito). */
   preguntaInteres?: { pregunta?: string; opciones?: string[]; obligatoria?: boolean };
   bases?: PortableTextBlock[];
+  /** Texto que cierra la historia cuando el sorteo terminó. */
+  resultado?: string;
 };
 
 type RawCampana = {
@@ -68,12 +70,14 @@ type RawCampana = {
   pideEdad?: boolean;
   preguntaInteres?: { pregunta?: string; opciones?: string[]; obligatoria?: boolean };
   bases?: PortableTextBlock[];
+  /** Texto que cierra la historia cuando el sorteo terminó. */
+  resultado?: string;
 };
 
 const CAMPANA_FIELDS = /* groq */ `
   _id, titulo, subtitulo, "slug": slug.current, activa, vertical,
   imagenHero{ asset, "alt": alt }, ogImage{ asset }, coloresFondo,
-  ctaTexto, formTitulo, microcopy, inicia, termina, premio, patrocinador, patrocinado, referidosActivos, chancesMaxPorReferido, requisitos, pideEdad, preguntaInteres, bases
+  ctaTexto, formTitulo, microcopy, inicia, termina, premio, patrocinador, patrocinado, referidosActivos, chancesMaxPorReferido, requisitos, pideEdad, preguntaInteres, bases, resultado
 `;
 
 function mapCampana(c: RawCampana): Campana {
@@ -112,6 +116,7 @@ function mapCampana(c: RawCampana): Campana {
         ? c.preguntaInteres
         : undefined,
     bases: c.bases,
+    resultado: c.resultado,
   };
 }
 

@@ -16,6 +16,8 @@ import { TrackClicks } from "@/components/track-clicks";
 import { ProgresoLectura } from "@/components/cronica/progreso-lectura";
 import { SeguiExplorando } from "@/components/cronica/segui-explorando";
 import { InteresEvento } from "@/components/evento/interes-evento";
+import { BoletinAgenda } from "@/components/agenda/boletin-agenda";
+import { getEvento } from "@/lib/sanity/evento";
 
 type Params = { slug: string };
 
@@ -110,6 +112,15 @@ export default async function CronicaPage({
   const v = getVertical(c.vertical);
   const relacionadas = await getCronicasRelacionadas(c.vertical, c.id);
   const editado = await getUltimaEdicion("cronica", c.slug);
+
+  // Las notas de un evento llevan slug determinístico (guia-… · asi-se-vivio-…).
+  const slugEvento = c.slug.match(/^(?:guia|asi-se-vivio)-(.+)$/)?.[1];
+  const eventoDeNota = slugEvento ? await getEvento(slugEvento) : null;
+  const eventoPasado =
+    eventoDeNota &&
+    new Date(eventoDeNota.fin ?? eventoDeNota.inicio).getTime() < Date.now() - 12 * 60 * 60 * 1000
+      ? eventoDeNota
+      : null;
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-8 md:py-12">
@@ -230,19 +241,17 @@ export default async function CronicaPage({
 
       <Compartir titulo={c.title} historiaUrl={`/api/historia/cronica/${c.slug}`} />
 
-      {/* ── Cobertura de un evento que ya pasó → captura de interés en la
-           próxima edición (leads segmentados por evento). ── */}
-      {c.formato === "Cobertura" ? (
-        <InteresEvento
-          slug={c.slug}
-          titulo={c.title.split(":")[0].trim()}
-          variante="cronica"
-        />
+      {/* ── Nota de un evento que ya pasó → "avisame de la próxima", con el
+           nombre del EVENTO. En las demás notas, el boletín de siempre. ── */}
+      {eventoPasado ? (
+        <InteresEvento slug={c.slug} titulo={eventoPasado.title} variante="cronica" />
       ) : null}
 
       {/* ── Seguí explorando: la sesión no muere aquí. El evento se elige
            por afinidad con la nota (Miss Grand → evento de Miss Grand). ── */}
       <SeguiExplorando titulo={c.title} bajada={c.bajada} vertical={c.vertical} />
+
+      {!eventoPasado ? <BoletinAgenda /> : null}
 
       {/* ── Seguí leyendo ── */}
       {relacionadas.length > 0 ? (

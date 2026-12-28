@@ -7,13 +7,8 @@ import type { PortableTextBlock } from "@portabletext/types";
 import { client } from "@/sanity/lib/client";
 import { sanityConfigured } from "@/sanity/env";
 import { urlForImage } from "@/sanity/lib/image";
-import type { Story } from "@/lib/content";
 import type { VerticalSlug } from "@/lib/site";
-import {
-  eventoToStory,
-  type RawEvento,
-  type SanityImage,
-} from "@/lib/sanity/queries";
+import type { SanityImage } from "@/lib/sanity/queries";
 
 export type EventoDetalle = {
   id: string;
@@ -24,6 +19,8 @@ export type EventoDetalle = {
   fin?: string;
   horaPorConfirmar?: boolean;
   lugar?: string;
+  /** ISO de país (default CR). */
+  pais?: string;
   descripcion?: string;
   cuerpo?: PortableTextBlock[];
   imagen?: string;
@@ -44,6 +41,7 @@ type RawEventoDetalle = {
   fin?: string;
   horaPorConfirmar?: boolean;
   lugar?: string;
+  pais?: string;
   descripcion?: string;
   cuerpo?: PortableTextBlock[];
   imagen?: (SanityImage & { alt?: string }) | null;
@@ -60,7 +58,7 @@ export async function getEvento(slug: string): Promise<EventoDetalle | null> {
     const raw = await client.fetch<RawEventoDetalle | null>(
       /* groq */ `*[_type == "evento" && slug.current == $slug][0]{
         _id, title, "slug": slug.current, vertical, inicio, fin, horaPorConfirmar,
-        lugar, descripcion, cuerpo, imagen{ asset, "alt": alt },
+        lugar, pais, descripcion, cuerpo, imagen{ asset, "alt": alt },
         enlace, precioDesde, organizador, artista, mapaUrl
       }`,
       { slug },
@@ -76,6 +74,7 @@ export async function getEvento(slug: string): Promise<EventoDetalle | null> {
       fin: raw.fin,
       horaPorConfirmar: raw.horaPorConfirmar,
       lugar: raw.lugar,
+      pais: raw.pais,
       descripcion: raw.descripcion,
       cuerpo: raw.cuerpo,
       imagen: urlForImage(raw.imagen, 1400),
@@ -89,27 +88,5 @@ export async function getEvento(slug: string): Promise<EventoDetalle | null> {
   } catch (err) {
     console.error(`[sanity] evento "${slug}" falló:`, err);
     return null;
-  }
-}
-
-/** Próximos eventos de la misma vertical (excluyendo el actual). */
-export async function getEventosRelacionados(
-  vertical: VerticalSlug,
-  excluirId: string
-): Promise<Story[]> {
-  if (!sanityConfigured) return [];
-  try {
-    const desde = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString();
-    const raw = await client.fetch<RawEvento[]>(
-      /* groq */ `*[_type == "evento" && vertical == $vertical && _id != $excluirId && defined(inicio) && inicio >= $desde] | order(inicio asc)[0...3]{
-        _id, title, vertical, inicio, lugar, imagen, "slug": slug.current, horaPorConfirmar
-      }`,
-      { vertical, excluirId, desde },
-      { next: { revalidate: 300 } }
-    );
-    return (raw ?? []).map(eventoToStory);
-  } catch (err) {
-    console.error("[sanity] eventos relacionados fallaron:", err);
-    return [];
   }
 }

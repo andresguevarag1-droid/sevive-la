@@ -164,7 +164,7 @@ export function CampanaLanding({
                   ? `Esta dinámica abre el ${fmtFecha(campana.inicia)}.`
                   : estado === "pausada"
                     ? "Esta dinámica está en pausa por un momento."
-                    : "Esta dinámica ya cerró. Pronto anunciamos al ganador."}
+                    : campana.resultado ?? "Esta dinámica ya cerró. Pronto anunciamos al ganador."}
               </h3>
               <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
                 Seguí a @sevive.la o suscribite al boletín para no perderte la

@@ -205,6 +205,15 @@ export const campana = defineType({
       ],
     }),
     defineField({
+      name: "resultado",
+      title: "Resultado (al terminar)",
+      type: "text",
+      rows: 2,
+      description:
+        'Reemplaza «Pronto anunciamos al ganador» en la página cerrada. Ej. "El sorteo se hizo el 16 de noviembre y el premio ya fue entregado." No pongas el nombre de la persona ganadora sin su autorización.',
+      validation: (rule) => rule.max(240),
+    }),
+    defineField({
       name: "bases",
       title: "Bases y condiciones",
       type: "array",

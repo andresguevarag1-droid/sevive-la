@@ -17,7 +17,7 @@ import { verticalsVisibles } from "@/lib/site";
 
 type Status = "idle" | "sending" | "ok" | "error";
 
-export function SubscribeEditorial() {
+export function SubscribeEditorial({ index }: { /** Número de sección en la portada; sin él no se muestra. */ index?: string } = {}) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   // Segmentación desde el día uno: cada chip marcado es interés declarado.
@@ -82,7 +82,7 @@ export function SubscribeEditorial() {
       <div className="mx-auto mb-6 max-w-6xl">
         {/* mismo divisor numerado que el resto de la portada (ritmo) */}
         <div className="flex items-baseline gap-3 border-b border-ink pb-2">
-          <span className="label tnum text-brand">06</span>
+          {index ? <span className="label tnum text-brand">{index}</span> : null}
           <h2 className="label text-ink">Boletín</h2>
         </div>
       </div>

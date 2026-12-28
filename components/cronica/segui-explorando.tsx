@@ -12,6 +12,7 @@ import { CategoryLabel } from "@/components/kicker";
 import { Beneficios } from "@/components/beneficios";
 import { FavoritoButton } from "@/components/evento/favorito-button";
 import { TrackClicks } from "@/components/track-clicks";
+import { PlanesQueVienen } from "@/components/evento/planes-que-vienen";
 import { ArrowRightIcon } from "@/components/icons";
 
 /** Tokens significativos (sin tildes, ≥4 letras) para emparejar por tema. */
@@ -84,6 +85,7 @@ export async function SeguiExplorando({
   const slugEvento = evento?.href?.split("/")[2] ?? "";
 
   return (
+    <>
     <TrackClicks module="cronica_segui_explorando">
       <section className="mt-12">
         <div className="flex items-baseline gap-3 border-b border-ink pb-2">
@@ -126,7 +128,7 @@ export async function SeguiExplorando({
                     />
                     <Link
                       href={evento.href!}
-                      className="label inline-flex items-center gap-1.5 text-brand"
+                      className="label inline-flex min-h-11 items-center gap-1.5 text-brand"
                     >
                       Ver evento
                       <ArrowRightIcon width={14} height={14} />
@@ -147,5 +149,11 @@ export async function SeguiExplorando({
         </div>
       </section>
     </TrackClicks>
+    <PlanesQueVienen
+      vertical={vertical}
+      excluirSlugs={slugEvento ? [slugEvento] : []}
+      modulo="cronica_planes_que_vienen"
+    />
+    </>
   );
 }

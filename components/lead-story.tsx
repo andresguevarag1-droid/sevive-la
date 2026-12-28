@@ -60,23 +60,23 @@ export function LeadStory({
         <div className="md:col-span-5">
           <CategoryLabel vertical={story.vertical} type={story.type} />
           <Link href={href} className="mt-3 block">
-            <Heading className="headline text-[clamp(2.3rem,6vw,4.1rem)] font-medium leading-[0.99] tracking-[-0.015em]">
+            <Heading className="headline text-[clamp(1.9rem,6vw,4.1rem)] font-medium leading-[1.02] tracking-[-0.015em]">
               {story.title}
             </Heading>
           </Link>
           {story.dek ? (
-            <p className="measure mt-5 text-lg leading-relaxed text-muted">
+            <p className="measure clamp-3 mt-4 text-base leading-relaxed text-muted md:mt-5 md:text-lg">
               {story.dek}
             </p>
           ) : null}
-          <div className="mt-6 flex items-baseline justify-between gap-4 border-t border-rule pt-4">
+          <div className="mt-4 flex items-center justify-between gap-4 border-t border-rule pt-2 md:mt-6">
             <p className="label text-faint">
               {story.author ? `${story.author} — ` : ""}
               {story.meta}
             </p>
             <Link
               href={href}
-              className="group flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand"
+              className="group flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-brand"
             >
               {story.href ? "Leer la nota" : "Ver sección"}
               <ArrowRightIcon

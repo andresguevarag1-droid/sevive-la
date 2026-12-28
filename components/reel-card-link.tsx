@@ -1,13 +1,15 @@
 "use client";
 
 /**
- * Enlace de una tarjeta de reel: si el reel tiene `videoUrl` abre el video
- * real (IG/TikTok/YouTube) en pestaña nueva; si no, lleva a la videoteca.
+ * Enlace de una tarjeta de reel: dentro de un <VisorVideos> abre el video en
+ * el propio sitio. Sin visor (o sin embed posible) va a la plataforma en
+ * pestaña nueva; sin `videoUrl`, a la videoteca.
  * Cada toque queda medido (recirc_click · module videoteca).
  */
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { track } from "@/lib/analytics/track";
+import { useVisor } from "@/components/videos/visor";
 
 export function ReelCardLink({
   href,
@@ -23,8 +25,13 @@ export function ReelCardLink({
 }) {
   const destino = href || "/videos";
   const externo = /^https?:\/\//i.test(destino);
-  const alClic = () =>
+  const abrirEnVisor = useVisor();
+  const alClic = (e: MouseEvent<HTMLAnchorElement>) => {
     track("recirc_click", { module: "videoteca", href: destino });
+    // Clic con modificador o botón central: la persona quiere otra pestaña.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    if (externo && abrirEnVisor?.(destino)) e.preventDefault();
+  };
 
   return externo ? (
     <a

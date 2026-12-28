@@ -4,17 +4,20 @@ import { getDinamicasAbiertas } from "@/lib/sanity/dinamica";
 import { getCampanaActiva } from "@/lib/sanity/campana";
 import { getEventosProximos, getBeneficiosTodos } from "@/lib/sanity/listados";
 import { getCronicasParaSitemap } from "@/lib/sanity/cronica";
+import { filtrarRango } from "@/lib/agenda-fechas";
 import { getSlugsDeTipo, getUltimaEdicionPorTipo } from "@/lib/sanity/slugs";
 
 /**
- * Sitemap: rutas estáticas + verticales + dinámicas abiertas.
- * Las páginas de detalle de contenido se agregan en V1.1.
+ * Sitemap: rutas estáticas + verticales + dinámicas + TODO el detalle.
+ * Los eventos pasados se quedan: siguen recibiendo visitas de Google y ahora
+ * llevan a los planes que vienen.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const estaticas: MetadataRoute.Sitemap = [
     { url: site.url, changeFrequency: "daily", priority: 1 },
     { url: `${site.url}/agenda`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${site.url}/publica-tu-evento`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${site.url}/dinamicas`, changeFrequency: "daily", priority: 0.9 },
     { url: `${site.url}/videos`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${site.url}/en-vivo`, changeFrequency: "daily", priority: 0.6 },
@@ -40,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     dinamicas,
     campana,
     eventos,
+    slugsEventos,
     cronicas,
     beneficios,
     lugares,
@@ -51,6 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getDinamicasAbiertas(),
     getCampanaActiva(),
     getEventosProximos(),
+    getSlugsDeTipo("evento"),
     getCronicasParaSitemap(),
     getBeneficiosTodos(),
     getSlugsDeTipo("lugar"),
@@ -70,17 +75,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly",
     priority: 0.6,
   }));
-  const deEventos: MetadataRoute.Sitemap = eventos
-    .filter((e) => e.href)
-    .map((e) => {
-      const editado = editadoEvento[slugDeHref(e.href) ?? ""];
-      return {
-        url: `${site.url}${e.href}`,
-        ...(editado ? { lastModified: new Date(editado) } : {}),
-        changeFrequency: "weekly",
-        priority: 0.7,
-      };
-    });
+  const vigentes = new Set(eventos.map((e) => slugDeHref(e.href)));
+  const deEventos: MetadataRoute.Sitemap = slugsEventos.map(({ slug }) => ({
+    url: `${site.url}/agenda/${slug}`,
+    ...(editadoEvento[slug] ? { lastModified: new Date(editadoEvento[slug]) } : {}),
+    changeFrequency: vigentes.has(slug) ? "weekly" : "yearly",
+    priority: vigentes.has(slug) ? 0.8 : 0.3,
+  }));
+  // Páginas de búsqueda: solo cuando tienen planes suficientes (con menos
+  // de 3 la propia página se declara noindex).
+  const deQueHacer: MetadataRoute.Sitemap = (
+    [
+      ["hoy", "hoy"],
+      ["finde", "este-fin-de-semana"],
+      ["gratis", "gratis"],
+    ] as const
+  )
+    .filter(([rango]) => filtrarRango(eventos, rango).length >= 3)
+    .map(([, ruta]) => ({
+      url: `${site.url}/que-hacer/${ruta}`,
+      changeFrequency: "daily",
+      priority: 0.9,
+    }));
   // Las páginas de conversión comercial también se indexan.
   const deBeneficios: MetadataRoute.Sitemap = beneficios
     .filter((b) => b.href)
@@ -119,6 +135,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...estaticas,
+    ...deQueHacer,
     ...deBeneficios,
     ...deVerticales,
     ...deDinamicas,
