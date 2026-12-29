@@ -1,5 +1,5 @@
 /**
- * "Publicá tu evento": honeypot → Zod → rate-limit → Turnstile → borrador
+ * "Publicá tu evento": honeypot → Zod → rate-limit → anti-bots → borrador
  * en Sanity + contacto en Supabase + aviso a redacción.
  * - NUNCA publica: nace como borrador y lo aprueba una persona en el Studio.
  * - El contacto (dato personal) va a brand_leads, jamás a Sanity: el dataset
@@ -12,7 +12,7 @@ import { CONSENT_PUBLICAR_EVENTO } from "@/lib/consent";
 import { getServiceClient } from "@/lib/supabase/server";
 import { getClientIp, getUserAgent } from "@/lib/server/request-meta";
 import { checkRateLimit } from "@/lib/server/rate-limit";
-import { verifyTurnstile } from "@/lib/server/turnstile";
+import { verificarHumano } from "@/lib/server/humano";
 import { emailEnabled, enviarCorreo } from "@/lib/server/email";
 import { getWriteClient } from "@/lib/server/sanity-escritura";
 import { diaCR } from "@/lib/agenda-fechas";
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
   const ip = getClientIp(req);
   const { allowed } = await checkRateLimit("publicar-evento", ip);
   if (!allowed) return fallo("Demasiados intentos. Probá de nuevo en unos minutos.", 429);
-  if (!(await verifyTurnstile(d.turnstileToken, ip))) {
+  if (!(await verificarHumano("publicar-evento", d.turnstileToken, ip))) {
     return fallo("No pudimos verificar que sos una persona. Recargá e intentá de nuevo.", 403);
   }
 

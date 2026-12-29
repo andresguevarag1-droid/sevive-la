@@ -107,6 +107,21 @@ Ads. Hoy está **dormido** — solo falta el ID del Pixel:
 No hace falta ninguna conexión de Meta Ads en Claude para esto — es una
 variable de entorno, como todas las demás integraciones del sitio.
 
+## 🛡️ Protección contra bots y abuso
+
+| Capa | Dónde vive | Necesita llaves |
+|---|---|---|
+| Campo trampa (honeypot) | cada formulario | No |
+| Vercel BotID (invisible) | `instrumentation-client.ts` + `lib/server/humano.ts` | No |
+| Límite por IP (10 min) | `lib/server/rate-limit.ts` | No; con `UPSTASH_REDIS_*` la cuenta es global |
+| Cloudflare Turnstile | `lib/server/turnstile.ts` | `TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY` |
+
+- **Formulario nuevo:** usar `verificarHumano()` en la ruta **y** agregarla a
+  `lib/rutas-protegidas.ts`. Si falta en la lista, se rechaza a personas reales.
+- **Si se rechaza a gente real:** poner `BOTID_MODO=observar` en Vercel y
+  redeployar. Sigue registrando en los logs (`[botid] observado`) sin bloquear.
+- **Ver rechazos:** Vercel → Logs → buscar `[botid] rechazado`.
+
 ## 🎬 Estrenar una temporada del show
 
 1. Studio → **🎬 Temporadas del show** → abrí la temporada (o creá una).

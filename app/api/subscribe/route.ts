@@ -1,6 +1,6 @@
 /**
  * Alta al boletín. Flujo (Sección 9.1 del documento maestro):
- * honeypot → Zod → rate-limit → Turnstile → upsert people →
+ * honeypot → Zod → rate-limit → anti-bots → upsert people →
  * registro de consentimiento (texto exacto + versión + IP + UA) →
  * doble opt-in por email (Resend) cuando está configurado.
  * El guardado en Supabase es la fuente de verdad: si Resend falla,
@@ -19,7 +19,7 @@ import {
 import { verticals } from "@/lib/site";
 import { getClientIp, getUserAgent } from "@/lib/server/request-meta";
 import { checkRateLimit } from "@/lib/server/rate-limit";
-import { verifyTurnstile } from "@/lib/server/turnstile";
+import { verificarHumano } from "@/lib/server/humano";
 import {
   emailEnabled,
   plantillaConfirmacionBoletin,
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const humano = await verifyTurnstile(parsed.data.turnstileToken, ip);
+  const humano = await verificarHumano("subscribe", parsed.data.turnstileToken, ip);
   if (!humano) {
     return NextResponse.json(
       { ok: false, error: "No pudimos verificar que sos una persona. Recargá e intentá de nuevo." },

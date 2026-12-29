@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/legal/privacidad" },
 };
 
-const ACTUALIZACION = "28 de diciembre de 2026";
+const ACTUALIZACION = "29 de diciembre de 2026";
 
 export default function PrivacidadPage() {
   return (
@@ -130,7 +130,9 @@ export default function PrivacidadPage() {
         <p>
           Tus datos se almacenan en proveedores de infraestructura que actúan
           como encargados del tratamiento: Supabase (base de datos), Vercel
-          (alojamiento y métricas del sitio), Resend (envío de correos),
+          (alojamiento, métricas del sitio y verificación anti-bots BotID, que
+          procesa tu dirección IP y datos técnicos de tu navegador al enviar un
+          formulario), Resend (envío de correos),
           Sanity (gestión del contenido editorial), Cloudflare (verificación
           anti-bots Turnstile, que procesa tu dirección IP al enviar un
           formulario), Upstash (límites anti-abuso) y — solo si aceptás la

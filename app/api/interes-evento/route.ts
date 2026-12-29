@@ -1,6 +1,6 @@
 /**
  * "Avisame de la próxima edición": captura de interés en un evento pasado.
- * Flujo: honeypot → Zod → rate-limit → Turnstile → evento verificado en
+ * Flujo: honeypot → Zod → rate-limit → anti-bots → evento verificado en
  * Sanity → upsert people → consentimiento auditado (Ley 8968) → interés
  * por vertical → fila en event_interest (audiencia segmentada por evento).
  */
@@ -14,7 +14,7 @@ import { upsertPerson, recordConsent, declareInterest } from "@/lib/server/captu
 import { emailEnabled, enviarCorreo, plantillaConfirmarCorreo } from "@/lib/server/email";
 import { getClientIp, getUserAgent } from "@/lib/server/request-meta";
 import { checkRateLimit } from "@/lib/server/rate-limit";
-import { verifyTurnstile } from "@/lib/server/turnstile";
+import { verificarHumano } from "@/lib/server/humano";
 
 export const runtime = "nodejs";
 
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const humano = await verifyTurnstile(parsed.data.turnstileToken, ip);
+  const humano = await verificarHumano("interes-evento", parsed.data.turnstileToken, ip);
   if (!humano) {
     return NextResponse.json(
       { ok: false, error: "No pudimos verificar que sos una persona. Recargá e intentá de nuevo." },

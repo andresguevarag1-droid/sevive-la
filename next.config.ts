@@ -1,10 +1,7 @@
 import type { NextConfig } from "next";
+import { withBotId } from "botid/next/config";
 
-/**
- * Cabeceras de seguridad (O1). La CSP arranca en Report-Only para observar
- * violaciones sin romper nada; cuando esté limpia, se cambia la clave a
- * "Content-Security-Policy" (enforce).
- */
+/** Cabeceras de seguridad (O1). La CSP está en modo estricto: bloquea. */
 const CSP = [
   "default-src 'self'",
   "frame-ancestors 'self'",
@@ -25,6 +22,8 @@ const CSP = [
   "worker-src 'self' blob:",
   "base-uri 'self'",
   "form-action 'self'",
+  // Nada de Flash/applets/<embed>: el sitio no los usa.
+  "object-src 'none'",
 ].join("; ");
 
 const securityHeaders = [
@@ -32,7 +31,9 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  // Aísla la ventana; "allow-popups" mantiene el login del Studio y compartir.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   { key: "Content-Security-Policy", value: CSP },
 ];
 
@@ -72,7 +73,9 @@ const nextConfig: NextConfig = {
       { source: "/ingest/:path*", destination: "https://us.i.posthog.com/:path*" },
     ];
   },
+  poweredByHeader: false,
   skipTrailingSlashRedirect: true,
 };
 
-export default nextConfig;
+// Sirve el reto anti-bots (BotID) desde el propio dominio.
+export default withBotId(nextConfig);

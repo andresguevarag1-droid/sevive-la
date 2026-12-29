@@ -1,7 +1,7 @@
 /**
  * Participación en CAMPAÑA (ej. Latin Grammys 2026, Connecturday × Levi's).
  * Reemplaza al Google Form.
- * Flujo: honeypot → Zod → rate-limit → Turnstile → verificar en Sanity que la
+ * Flujo: honeypot → Zod → rate-limit → anti-bots → verificar en Sanity que la
  * campaña existe y está ABIERTA → validar requisitos duros de la campaña
  * (18+ si pideEdad, pregunta de interés si es obligatoria) → upsert people →
  * consent (texto exacto, versión, IP, UA) + autorización de marketing
@@ -24,7 +24,7 @@ import {
 } from "@/lib/server/capture";
 import { getClientIp, getUserAgent } from "@/lib/server/request-meta";
 import { checkRateLimit } from "@/lib/server/rate-limit";
-import { verifyTurnstile } from "@/lib/server/turnstile";
+import { verificarHumano } from "@/lib/server/humano";
 import { generarCodigoUnico } from "@/lib/server/referral";
 import { getBaseUrl } from "@/lib/server/base-url";
 import {
@@ -80,7 +80,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const humano = await verifyTurnstile(d.turnstileToken, ip);
+  const humano = await verificarHumano("participar", d.turnstileToken, ip);
   if (!humano) {
     return NextResponse.json(
       { ok: false, error: "No pudimos verificar que sos una persona. Recargá e intentá de nuevo." },

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/legal/cookies" },
 };
 
-const ACTUALIZACION = "28 de diciembre de 2026";
+const ACTUALIZACION = "29 de diciembre de 2026";
 
 export default function CookiesPage() {
   return (
@@ -36,8 +36,9 @@ export default function CookiesPage() {
         <ul>
           <li>
             <strong>Técnicas:</strong> lo que requiere la plataforma para
-            servir el sitio de forma segura y la verificación anti-bots
-            (Cloudflare Turnstile) en formularios.
+            servir el sitio de forma segura y la verificación anti-bots de los
+            formularios (Vercel BotID y Cloudflare Turnstile). Solo sirve para
+            distinguir personas de robots: no se usa para publicidad.
           </li>
           <li>
             <strong>Métricas sin cookies:</strong> Vercel Analytics y Speed

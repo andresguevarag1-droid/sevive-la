@@ -1,6 +1,6 @@
 /**
  * Participación en una dinámica. Flujo (Sección 9.2 del documento maestro):
- * honeypot → Zod → rate-limit → Turnstile → verificar en Sanity que la
+ * honeypot → Zod → rate-limit → anti-bots → verificar en Sanity que la
  * dinámica existe y está ABIERTA (no se confía en el cliente) → upsert people
  * → upsert dynamics → insert entries (única por persona) → consentimiento
  * (texto exacto + versión + IP + UA) → interés declarado (weight 3).
@@ -18,7 +18,7 @@ import {
 } from "@/lib/server/capture";
 import { getClientIp, getUserAgent } from "@/lib/server/request-meta";
 import { checkRateLimit } from "@/lib/server/rate-limit";
-import { verifyTurnstile } from "@/lib/server/turnstile";
+import { verificarHumano } from "@/lib/server/humano";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
@@ -86,7 +86,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const humano = await verifyTurnstile(parsed.data.turnstileToken, ip);
+  const humano = await verificarHumano("dinamica", parsed.data.turnstileToken, ip);
   if (!humano) {
     return NextResponse.json(
       { ok: false, error: "No pudimos verificar que sos una persona. Recargá e intentá de nuevo." },

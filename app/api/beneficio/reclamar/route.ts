@@ -1,6 +1,6 @@
 /**
  * Emite un cupón único de beneficio (Feature B).
- * Flujo: honeypot → Zod → rate-limit → Turnstile → beneficio vigente en
+ * Flujo: honeypot → Zod → rate-limit → anti-bots → beneficio vigente en
  * Sanity → upsert persona → consentimiento → cupón idempotente por
  * (beneficio, correo) → email con el cupón (no fatal).
  */
@@ -12,7 +12,7 @@ import { getServiceClient } from "@/lib/supabase/server";
 import { upsertPerson, recordConsent, declareInterest } from "@/lib/server/capture";
 import { getClientIp, getUserAgent } from "@/lib/server/request-meta";
 import { checkRateLimit } from "@/lib/server/rate-limit";
-import { verifyTurnstile } from "@/lib/server/turnstile";
+import { verificarHumano } from "@/lib/server/humano";
 import { generarCodigoCuponUnico } from "@/lib/server/coupon";
 import { emailEnabled, enviarCorreo, plantillaCupon } from "@/lib/server/email";
 import { getBaseUrl } from "@/lib/server/base-url";
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const humano = await verifyTurnstile(d.turnstileToken, ip);
+  const humano = await verificarHumano("cupon", d.turnstileToken, ip);
   if (!humano) {
     return NextResponse.json(
       { ok: false, error: "No pudimos verificar que sos una persona. Recargá e intentá de nuevo." },

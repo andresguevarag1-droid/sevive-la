@@ -1,5 +1,5 @@
 /**
- * Lead comercial de "Para marcas": honeypot → Zod → rate-limit → Turnstile
+ * Lead comercial de "Para marcas": honeypot → Zod → rate-limit → anti-bots
  * → fila en brand_leads (pipeline de ventas). Si Resend está activo,
  * avisa por correo al equipo para responder rápido.
  */
@@ -9,7 +9,7 @@ import { CONSENT_MARCAS } from "@/lib/consent";
 import { getServiceClient } from "@/lib/supabase/server";
 import { getClientIp, getUserAgent } from "@/lib/server/request-meta";
 import { checkRateLimit } from "@/lib/server/rate-limit";
-import { verifyTurnstile } from "@/lib/server/turnstile";
+import { verificarHumano } from "@/lib/server/humano";
 import { emailEnabled, enviarCorreo } from "@/lib/server/email";
 import { site } from "@/lib/site";
 
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const humano = await verifyTurnstile(parsed.data.turnstileToken, ip);
+  const humano = await verificarHumano("marcas-contacto", parsed.data.turnstileToken, ip);
   if (!humano) {
     return NextResponse.json(
       { ok: false, error: "No pudimos verificar que sos una persona. Recargá e intentá de nuevo." },
